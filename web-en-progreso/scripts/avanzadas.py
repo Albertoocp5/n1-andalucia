@@ -116,7 +116,9 @@ class Game:
         self.fx = data["fixture"]
         self.teams = names  # nombres del calendario (los de la web)
         # La fila sin componente_id es la de TOTALES del equipo.
-        self.box = [{r["dorsal"]: r for r in data[s] if r.get("componente_id")} for s in ("local", "visitante")]
+        self.box = [{r["dorsal"]: r for r in data[s] if str(r.get("dorsal") or "").strip()
+                     and str(r.get("nombre") or "").strip() and not str(r.get("nombre")).strip().upper().startswith("TOTAL")}
+                    for s in ("local", "visitante")]
         src = data["jugadas"]
         order = sorted(range(len(src)), key=lambda i: (src[i]["autoincremental_id"], -i))
         self.events = [src[i] for i in order if str(src[i].get("eliminado")).lower() != "true"]

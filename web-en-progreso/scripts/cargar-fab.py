@@ -67,10 +67,17 @@ def schedule(source, seed):
     return {fixture_key(base["group"],base["home"],base["away"]): match for base,match in fixtures.values()}
 
 
+def es_jugador(fila):
+    """Fila de un jugador del acta (no la de TOTALES del equipo). Las capturas nuevas no guardan
+    componente_id (cambia en cada sesión), así que se decide por el dorsal y el nombre."""
+    nombre = str(fila.get("nombre") or "").strip().upper()
+    return bool(str(fila.get("dorsal") or "").strip()) and bool(nombre) and not nombre.startswith("TOTAL")
+
+
 def team_rows(items, points):
     rows = []
     for p in items:
-        if not p.get("componente_id"):
+        if not es_jugador(p):
             continue
         shots = [f"{int(p[f'canasta{n}p'])}/{int(p[f'tiro{n}p'])}" for n in (2,3,1)]
         name = re.sub(r"\s*,\s*", ", ", p["nombre"].strip())
