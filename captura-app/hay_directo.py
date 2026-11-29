@@ -2,11 +2,12 @@
 """¿Hay que seguir actualizando en directo? Imprime «si» o «no» leyendo el calendario guardado.
 
 Sí cuando algún partido está en juego, o no ha terminado y su hora de inicio está entre hace
-3 horas y dentro de 90 minutos (la app de la federación a veces marca el inicio tarde)."""
+3 horas y dentro de 5 horas: así una ejecución que arranca antes sigue en marcha hasta los
+partidos, porque GitHub retrasa o se salta muchas ejecuciones programadas."""
 import json, re, sys, time
 from pathlib import Path
 
-ANTES, DESPUES = 90 * 60, 3 * 3600
+ANTES, DESPUES = 5 * 3600, 3 * 3600
 
 
 def main():
