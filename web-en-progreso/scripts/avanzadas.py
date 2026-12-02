@@ -245,6 +245,19 @@ class Game:
                     minutes=last_t / 60, lead_changes=lead_changes, ties=ties, max_lead=max_lead)
 
 
+KNOWN = {}  # grupo -> nombres normalizados de los equipos de la web
+
+
+def team_word(group, name):
+    """Nombre de la web para un equipo de la FAB aunque cambie el patrocinador (ver cargar-fab.py)."""
+    w = words(name)
+    known = KNOWN.get(group, set())
+    if w in known:
+        return w
+    hits = [k for k in known if k in w or w in k]
+    return hits[0] if len(hits) == 1 else w
+
+
 def load_ids(site):
     """(equipo, nombre normalizado) -> id de jugador que usa la web, leyendo /season.json."""
     if not site:
@@ -270,6 +283,7 @@ def main():
     if season:
         for g in season["games"]:
             by_teams[(g["group"], words(g["home"]), words(g["away"]))] = g
+            KNOWN.setdefault(g["group"], set()).update((words(g["home"]), words(g["away"])))
     games_out, checks = {}, defaultdict(int)
     season_team = defaultdict(lambda: {"t": blank(), "o": blank(), "min": 0.0, "pj": 0, "grupo": ""})
     season_player = defaultdict(lambda: defaultdict(float))
@@ -285,7 +299,7 @@ def main():
         fx = data["fixture"]
         if fx.get("Estado") != "Terminado" or not data["jugadas"] or not data["local"]:
             continue
-        base = by_teams.get((fx["group"], words(fx["NombreEquipoLocal"]), words(fx["NombreEquipoVisitante"])))
+        base = by_teams.get((fx["group"], team_word(fx["group"], fx["NombreEquipoLocal"]), team_word(fx["group"], fx["NombreEquipoVisitante"])))
         names = [base["home"], base["away"]] if base else [fx["NombreEquipoLocal"].strip(), fx["NombreEquipoVisitante"].strip()]
         gid = base["url"].split("?")[0].split("/")[-1] if base else path.stem
         game = Game(data, names)

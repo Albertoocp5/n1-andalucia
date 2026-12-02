@@ -187,6 +187,17 @@ def main():
         medios.cerrar()
         return
 
+    # Un partido = un archivo. El nombre del archivo depende de los equipos y la FAB a veces cambia el
+    # patrocinador: si un mismo partido (IdPartidoNotificacion, fijo) aparece en dos archivos, vale el último.
+    por_id = {}
+    for f in sorted((out / "partidos").glob("*.json"), key=lambda f: f.stat().st_mtime):
+        pid = json.loads(f.read_text()).get("fixture", {}).get("IdPartidoNotificacion")
+        if pid and pid in por_id:
+            por_id[pid].unlink()
+            print("Duplicado retirado:", por_id[pid].name, flush=True)
+        if pid:
+            por_id[pid] = f
+
     nuevos = 0
     for p in calendario:
         if p["Estado"] in ("No comenzado", "Aplazado", "Suspendido"):
@@ -219,6 +230,11 @@ def main():
         tmp = destino.with_suffix(".tmp")
         tmp.write_text(json.dumps(estable(registro), ensure_ascii=False))
         tmp.replace(destino)
+        viejo = por_id.get(p.get("IdPartidoNotificacion"))
+        if viejo and viejo != destino and viejo.exists():
+            viejo.unlink()
+            print("Duplicado retirado:", viejo.name, flush=True)
+        por_id[p.get("IdPartidoNotificacion")] = destino
         nuevos += 1
         if nuevos % 10 == 0:
             print("Partidos descargados:", nuevos, flush=True)

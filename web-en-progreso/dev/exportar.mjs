@@ -102,11 +102,15 @@ for (const sub of ['medios/escudos', 'medios/fotos']) {
 // Actas (estadísticas individuales tipo acta FAB) de cada partido descargado
 const clave = s => String(s ?? '').normalize('NFD').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const porEquipos = new Map(season.games.map(g => [g.group + clave(g.home) + '/' + clave(g.away), g]));
+// Nombre de la web aunque la FAB cambie el patrocinador (el único del grupo que contiene al otro).
+const nombres = {};
+for (const g of season.games) for (const t of [g.home, g.away]) (nombres[g.group] ??= new Set()).add(clave(t));
+const equipoWeb = (grupo, n) => { const w = clave(n), k = [...(nombres[grupo] || [])]; if (k.includes(w)) return w; const h = k.filter(x => x.includes(w) || w.includes(x)); return h.length === 1 ? h[0] : w; };
 let actas = 0;
 for (const file of await readdir(path.join(medios, 'partidos')).catch(() => [])) {
   const d = JSON.parse(await readFile(path.join(medios, 'partidos', file), 'utf8'));
   const fx = d.fixture || {};
-  const g = porEquipos.get(fx.group + clave(fx.NombreEquipoLocal) + '/' + clave(fx.NombreEquipoVisitante));
+  const g = porEquipos.get(fx.group + equipoWeb(fx.group, fx.NombreEquipoLocal) + '/' + equipoWeb(fx.group, fx.NombreEquipoVisitante));
   if (!g || !(d.local?.length || d.visitante?.length)) continue;
   const id = g.url.split('?')[0].split('/').at(-1);
   await write('api/actas/' + id + '.json', JSON.stringify({ id, estado: fx.Estado, capturado: d.capturado, ...actaFab(d.local, d.visitante, d.partido?.periodos) }));

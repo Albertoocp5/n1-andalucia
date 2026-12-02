@@ -31,12 +31,33 @@ def fixture_key(group, home, away):
     return (group, words(home), words(away))
 
 
+KNOWN = {}  # grupo -> nombres normalizados de los equipos de la web
+WEB_NAME = {}  # (grupo, nombre normalizado) -> nombre tal como lo usa la web
+
+
+def team_word(group, name):
+    """Nombre de la web para un equipo de la FAB. Si la FAB cambia el patrocinador
+    («CB PUERTO REAL» → «PARQUE COMERCIAL ENTREVIAS CB PUERTO REAL»), vale el único
+    equipo del grupo cuyo nombre contiene al otro."""
+    w = words(name)
+    known = KNOWN.get(group, set())
+    if w in known:
+        return w
+    hits = [k for k in known if k in w or w in k]
+    return hits[0] if len(hits) == 1 else w
+
+
 def source_key(record):
-    return fixture_key(record["group"], record["NombreEquipoLocal"], record["NombreEquipoVisitante"])
+    g = record["group"]
+    return (g, team_word(g, record["NombreEquipoLocal"]), team_word(g, record["NombreEquipoVisitante"]))
 
 
 def schedule(source, seed):
     teams = {fixture_key(g["group"], g["home"], g["away"]): g for g in seed}
+    for g in seed:
+        KNOWN.setdefault(g["group"], set()).update((words(g["home"]), words(g["away"])))
+        for t in (g["home"], g["away"]):
+            WEB_NAME[(g["group"], words(t))] = t
     fixtures = {}
     for item in source:
         if item["Categoria"].strip() != "LIGA NACIONAL N1 MAS" or item["Competicion"].strip() != "COMPETICIONES-FAB-26-27":
@@ -108,6 +129,9 @@ def learn_team_ids(records):
 def same_team(header, fixture, side, key):
     if words(header[side]) == words(fixture[key]):
         return True
+    g = fixture.get("group")
+    if g and team_word(g, header[side]) == team_word(g, fixture[key]) in KNOWN.get(g, ()):
+        return True  # mismo equipo con otro patrocinador
     return TEAM_IDS.get(header["id"+side]) == words(fixture[key])
 
 
@@ -124,7 +148,8 @@ def box_report(record, game):
         raise ValueError("Enfrentamiento incorrecto en el acta")
     if header["estado_partido"] != "FINALIZADO" or [header["tanteo_local"],header["tanteo_visitante"]] != game["score"]:
         raise ValueError("Marcador final del acta distinto del calendario FAB")
-    teams = [{"team":fixture[key].strip(), "rows":team_rows(record[side],game["score"][i])}
+    teams = [{"team":WEB_NAME.get((fixture["group"], team_word(fixture["group"], fixture[key])), fixture[key].strip()),
+              "rows":team_rows(record[side],game["score"][i])}
              for i,(side,key) in enumerate(SIDES)]
     return {"id":game["id"],"year":"2026/2027","date":game["date"],"round":game["round"],"score":game["score"],"teams":teams}
 
