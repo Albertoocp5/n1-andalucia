@@ -274,6 +274,8 @@ def main():
     season_team = defaultdict(lambda: {"t": blank(), "o": blank(), "min": 0.0, "pj": 0, "grupo": ""})
     season_player = defaultdict(lambda: defaultdict(float))
     player_info = {}
+    cuartos = defaultdict(lambda: [0, 0, 0])  # (equipo, periodo) -> [pf, pc, pj]; periodo 5 = prórrogas
+    banco = defaultdict(lambda: [0, 0.0])  # equipo -> [puntos, minutos] de los no titulares
     lineups = defaultdict(lambda: {"sec": 0.0, "t": blank(), "o": blank()})
     zones = defaultdict(lambda: [0, 0])  # (equipo, zona) -> [intentos, anotados]
     pzones = defaultdict(lambda: [0, 0])  # (jugador, zona)
@@ -328,6 +330,13 @@ def main():
                 acc["pj"] += 1
                 acc["sec"] += sec
                 acc["titular"] += 1 if row.get("quintetotitular") else 0
+                acc["fr"] += row["faltasrecibidas"]
+                acc["dd"] += row["puntos"] >= 10 and any(v >= 10 for v in (row["reboteofensivo"] + row["rebotedefensivo"], row["asistencias"], row["recuperaciones"], row["taponescometidos"]))
+                acc["pj_" + ("casa" if s == 0 else "fuera")] += 1
+                acc["ppp_" + ("casa" if s == 0 else "fuera")] += row["puntos"]
+                if not row.get("quintetotitular"):
+                    banco[names[s]][0] += row["puntos"]
+                    banco[names[s]][1] += sec / 60
                 for k, v in (("pts", row["puntos"]), ("fgm", row["canasta2p"] + row["canasta3p"]),
                              ("fga", row["tiro2p"] + row["tiro3p"]), ("tpm", row["canasta3p"]), ("tpa", row["tiro3p"]),
                              ("ftm", row["canasta1p"]), ("fta", row["tiro1p"]), ("orb", row["reboteofensivo"]),
@@ -356,6 +365,11 @@ def main():
                 st["t"][k] += v
             for k, v in res["team"][1 - s].items():
                 st["o"][k] += v
+            for per, q in res["quarters"].items():
+                c = cuartos[(names[s], min(per, 5))]
+                c[0] += q[s]["pts"]
+                c[1] += q[1 - s]["pts"]
+                c[2] += 1
             st.setdefault("partidos", []).append({"id": gid, "rival": names[1 - s], "local": s == 0,
                                                   "pts": final[s], "opp": final[1 - s], "net": views[s]["net"],
                                                   "off": views[s]["off"], "def": views[s]["def"], "fecha": fx["Fecha"]})
@@ -420,6 +434,9 @@ def main():
         teams_out.append({"equipo": name, "grupo": st["grupo"], "pj": st["pj"], "v": st["v"], **v,
                           "rival": {k: rv[k] for k in ("efg", "ts", "tov", "orb", "ftr", "t3r", "ast")},
                           "ritmo": r1(div(((possessions(st["t"]) + possessions(st["o"])) / 2) * 40, st["min"])),
+                          "cuartos": [{"per": per, "pf": int(cuartos[(name, per)][0]), "pc": int(cuartos[(name, per)][1]), "pj": cuartos[(name, per)][2]}
+                                      for per in range(1, 6) if (name, per) in cuartos],
+                          "banquillo": {"pts": banco[name][0], "min": r1(banco[name][1])},
                           "partidos": st["partidos"]})
     # posición dentro del grupo para cada métrica
     for k, best_high in (("off", True), ("def", False), ("net", True), ("ritmo", True)):
@@ -452,6 +469,9 @@ def main():
             "net": r1(div(100 * (a["on_pts"] - a["on_opp"]), a["on_pos"])),
             "p40": r1(div(40 * a["pts"], mins)), "r40": r1(div(40 * (a["orb"] + a["drb"]), mins)), "a40": r1(div(40 * a["ast"], mins)),
             "p100": r1(div(100 * a["pts"], a["on_pos"])),
+            "pf": int(a["pf"]), "fr": int(a["fr"]), "dd": int(a["dd"]),
+            "casa": {"pj": int(a["pj_casa"]), "ppp": r1(div(a["ppp_casa"], a["pj_casa"]))},
+            "fuera": {"pj": int(a["pj_fuera"]), "ppp": r1(div(a["ppp_fuera"], a["pj_fuera"]))},
             "clutch": {"pts": int(a["clutch_pts"]), "fgm": int(a["clutch_fgm"]), "fga": int(a["clutch_fga"]), "tov": int(a["clutch_tov"])},
         })
     # on/off: net del equipo sin el jugador

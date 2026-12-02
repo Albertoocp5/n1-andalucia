@@ -66,7 +66,7 @@ Cada métrica se comprueba antes contra los datos reales; las que el jugada a ju
 - Rendimiento contra los 3 mejores del grupo y contra los 3 últimos.
 - Quintetos más usados y mejores, y ritmo de juego.
 - Porcentaje de puntos de triples, de tiros libres y de pintura aproximado por zona.
-- Puntos tras pérdida y puntos de segunda oportunidad (si el jugada a jugada lo permite).
+- Puntos de segunda oportunidad (si el jugada a jugada lo permite).
 - Parciales: mayor parcial a favor y en contra, ventaja máxima y remontadas.
 - «Cómo ganarle»: resumen automático de 3–4 frases (puntos débiles y fuertes del rival) para preparar un partido.
 
