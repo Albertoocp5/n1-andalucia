@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  actions: write  # para encadenar la siguiente ejecución si se acaba el tiempo con partidos en juego
 
 concurrency:
   group: actualizar-fab
@@ -27,7 +28,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
+      # siempre lo último de main: una ejecución que espera en cola no debe partir del commit de cuando se pidió
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-python@v5
         with:
@@ -81,20 +85,26 @@ jobs:
           git commit -m "Datos Afición FAB $(date -u +%Y-%m-%dT%H:%MZ)"
           # si mientras tanto otra ejecución ha publicado, se integra y se reintenta
           for i in 1 2 3; do git push && exit 0; git pull -q --rebase --autostash || git rebase --abort; sleep 5; done
-          exit 1
+          # datos generados: si no se pueden integrar, se descartan y los publica la siguiente vuelta
+          git reset -q --hard origin/main; echo "Publicación descartada; se repite en la siguiente vuelta"
 
       # Seguimiento en directo: mientras haya partidos en juego (o a punto de empezar), repite
       # descarga, carga, exportación y publicación cada ~5 minutos hasta que no quedan partidos
       # (máximo ~5 horas por ejecución, por si GitHub se salta las programadas). GitHub Pages admite unas 10 publicaciones por hora.
       - name: Directo de la jornada
         env:
+          GH_TOKEN: ${{ github.token }}
           N1_SITE: http://localhost:8787
           N1_TOKEN_FILE: .fab-import-token-local
           N1_PAUSA: "0"
         run: |
           inicio=$(date +%s)
           while [ "$(python3 captura-app/hay_directo.py datos-fab-vivo/calendario.json)" = si ]; do
-            [ $(( $(date +%s) - inicio )) -lt 17400 ] || { echo "Fin de esta ejecución; sigue la próxima"; break; }
+            if [ $(( $(date +%s) - inicio )) -ge 17400 ]; then
+              echo "Límite de tiempo con partidos pendientes: se lanza la siguiente ejecución"
+              gh api -X POST "repos/${{ github.repository }}/actions/workflows/actualizar.yml/dispatches" -f ref=main || true
+              break
+            fi
             sleep 270
             echo "== Directo $(date -u +%H:%M:%S)"
             # recoger los cambios de código subidos durante la jornada y recompilar la web con ellos
@@ -109,5 +119,5 @@ jobs:
             git add datos-fab-vivo docs
             git diff --cached --quiet && continue
             git commit -q -m "Directo Afición FAB $(date -u +%Y-%m-%dT%H:%MZ)"
-            { git pull -q --rebase --autostash && git push -q; } || { git rebase --abort 2>/dev/null; echo "No se pudo publicar; reintento"; }
+            { git pull -q --rebase --autostash && git push -q; } || { git rebase --abort 2>/dev/null; git reset -q --hard origin/main; echo "No se pudo publicar; se repite en la siguiente vuelta"; }
           done
