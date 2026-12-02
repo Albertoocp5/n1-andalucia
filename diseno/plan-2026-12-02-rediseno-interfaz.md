@@ -57,7 +57,7 @@ Orden de ejecución: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8. La tarea 1 y l
 
 ---
 
-### Tarea 1: Lógica pura (frases y scouting) con tests
+### Task 1: Lógica pura (frases y scouting) con tests
 
 **Files:**
 - Create: `web-en-progreso/web/frases.js`, `web-en-progreso/web/scoutlib.js`
@@ -87,7 +87,7 @@ Orden de ejecución: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8. La tarea 1 y l
 
 ---
 
-### Tarea 2: Estadísticas nuevas en `avanzadas.py`
+### Task 2: Estadísticas nuevas en `avanzadas.py`
 
 **Files:**
 - Modify: `web-en-progreso/scripts/avanzadas.py` (`main`: acumulación en `season_player`/`season_team` y construcción de `players_out`/`teams_out`)
@@ -111,7 +111,7 @@ Orden de ejecución: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8. La tarea 1 y l
 
 ---
 
-### Tarea 3: Esqueleto de interfaz (navegación, buscador, componentes)
+### Task 3: Esqueleto de interfaz (navegación, buscador, componentes)
 
 **Files:**
 - Create: `web/ui.css`, `web/vista.js`, `web/explorar.html`, `web/explorar.js`, `tests/buscador.test.mjs`
@@ -132,7 +132,7 @@ Orden de ejecución: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8. La tarea 1 y l
 
 ---
 
-### Tarea 4: Portada y Partidos
+### Task 4: Portada y Partidos
 
 **Files:** Modify `web/index.html`, `web/portal.js`, `web/directo.js` (solo la parte de presentación), `web/portal.css`.
 
@@ -145,7 +145,7 @@ Orden de ejecución: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8. La tarea 1 y l
 
 ---
 
-### Tarea 5: Tablas (Clasificación y Líderes)
+### Task 5: Tablas (Clasificación y Líderes)
 
 **Files:** Modify `web/clasificacion.html/js`, `web/lideres.html/js`, `web/clasif.js`.
 
@@ -155,7 +155,7 @@ Orden de ejecución: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8. La tarea 1 y l
 
 ---
 
-### Tarea 6: Ficha de jugador
+### Task 6: Ficha de jugador
 
 **Files:** Modify `web/jugador.html/js`, `web/tiros.js` (solo presentación).
 
@@ -168,7 +168,7 @@ Orden de ejecución: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8. La tarea 1 y l
 
 ---
 
-### Tarea 7: Ficha de equipo, Comparar y «Cómo ganarle»
+### Task 7: Ficha de equipo, Comparar y «Cómo ganarle»
 
 **Files:** Modify `web/equipo.html/js`, `web/comparar.html/js`, `web/scouting.js`.
 
@@ -182,7 +182,7 @@ Orden de ejecución: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8. La tarea 1 y l
 
 ---
 
-### Tarea 8: Explorar, errores, publicación y comprobación final
+### Task 8: Explorar, errores, publicación y comprobación final
 
 **Files:** Modify `web/explorar.js`, `web/avanzada.html/js`, `web/liga.html/js`, `web/comun.js` (formato de números), `scripts/cargar-fab.py` o la fuente del dato `n1detail.json` según el hallazgo del paso 2.
 
