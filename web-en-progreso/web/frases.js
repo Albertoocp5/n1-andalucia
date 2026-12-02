@@ -12,3 +12,6 @@ export function fraseForma(ult) {
   const media = ult.reduce((a, b) => a + b, 0) / ult.length;
   return `Último partido: ${ult[ult.length - 1]}; media de los últimos ${ult.length}: ${nf.format(media)}`;
 }
+
+/** Valor por 40 minutos; null si no hay minutos o el dato falta (evita dividir por cero). */
+export const por40 = (v, min) => (v == null || !Number.isFinite(v) || !min ? null : 40 * v / min);

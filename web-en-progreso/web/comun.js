@@ -187,7 +187,7 @@ function renderHeader() {
 
 // ---------- Modo Aficionado / Analista ----------
 export const modo = () => document.documentElement.dataset.modo || 'aficionado';
-function setModo(m) {
+export function setModo(m) {
   document.documentElement.dataset.modo = m;
   store.set('n1-modo', m);
   for (const b of document.querySelectorAll('.modo-switch button')) b.setAttribute('aria-pressed', String(b.dataset.m === m));

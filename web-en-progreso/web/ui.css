@@ -39,3 +39,17 @@ a.tarjeta:hover{border-color:var(--line)}
 #pestanas,#grupos,#escalas{margin-bottom:.4rem}
 #vista h2{margin:.8rem 0 .5rem}
 #escalas[hidden]{display:none}
+
+/* Ficha de jugador */
+html[data-modo=analista] .solo-afi{display:none}
+.aviso-muestra{margin:.6rem 0;border-color:var(--bad,#b4452f);font-weight:650}
+.pl-tabs{margin:.6rem 0}
+.pl-tabs button{padding:0 1rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:.88rem;cursor:pointer}
+.pl-tabs button[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.afi-cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:.8rem 0}
+.afi-cifras .tarjeta{text-align:center}.afi-cifras .cifra{align-items:center}
+.afi-ultimos{list-style:none;margin:.5rem 0;padding:0;display:grid;gap:.4rem}
+.afi-ultimos li{display:flex;justify-content:space-between;gap:.5rem}
+.btn-analisis{min-height:44px;padding:0 1.2rem;margin:.8rem 0;border:0;border-radius:999px;background:var(--brand);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.adv-card .nota{font-size:.82rem;color:var(--mute)}
+.aviso-muestra[hidden]{display:none}
