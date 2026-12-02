@@ -104,7 +104,11 @@ function madrid(fecha, hora) {
 export async function consultar(games = []) {
   const { lista } = await cargarCalendario();
   const ahora = Date.now(), out = new Map();
-  const id = p => p.group + clave(p.NombreEquipoLocal) + '/' + clave(p.NombreEquipoVisitante);
+  // Nombre de la web aunque la FAB cambie el patrocinador (el único del grupo que contiene al otro).
+  const nombres = {};
+  for (const g of games) for (const t of [g.home, g.away]) (nombres[g.group] ??= new Set()).add(clave(t));
+  const web = (grupo, n) => { const w = clave(n), k = [...(nombres[grupo] || [])]; if (k.includes(w)) return w; const h = k.filter(x => x.includes(w) || w.includes(x)); return h.length === 1 ? h[0] : w; };
+  const id = p => p.group + web(p.group, p.NombreEquipoLocal) + '/' + web(p.group, p.NombreEquipoVisitante);
   // partidos que la web aún no tiene como terminados (para recoger el resultado final aunque GitHub vaya tarde)
   const pendientes = new Set(games.filter(g => g.status !== 'Final').map(g => g.group + clave(g.home) + '/' + clave(g.away)));
   const vigilar = lista.filter(p => ['En juego', 'En curso', 'Comenzado'].includes(p.Estado)
