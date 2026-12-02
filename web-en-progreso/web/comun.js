@@ -102,8 +102,8 @@ const TOP = [
 ];
 const NAV = [
   ['Jornadas', '/index.html', p => p.endsWith('/') || p.endsWith('index.html')],
-  ['Clasificación', '/clasificacion.html'],
-  ['Líderes', '/lideres.html'],
+  ['Clasificación', '/clasificacion.html', (p, q) => p.endsWith('clasificacion.html') && q.get('tab') !== 'lideres'],
+  ['Líderes', '/clasificacion.html?tab=lideres', (p, q) => p.endsWith('clasificacion.html') && q.get('tab') === 'lideres'],
   ['Jugadores', '/avanzada.html?tab=jugadores', (p, q) => p.endsWith('jugador.html') || p.endsWith('avanzada.html') && q.get('tab') === 'jugadores'],
   ['Equipos', '/avanzada.html?tab=equipos', (p, q) => p.endsWith('equipo.html') || p.endsWith('avanzada.html') && q.get('tab') === 'equipos'],
   ['Estadística avanzada', '/avanzada.html', (p, q) => p.endsWith('avanzada.html') && !['jugadores', 'equipos', 'simulador', 'glosario'].includes(q.get('tab')), 1],
@@ -113,7 +113,7 @@ const NAV = [
 const BOTTOM = [
   ['Inicio', '/index.html', (p, q, h) => (p.endsWith('/') || p.endsWith('index.html')) && h !== '#partidos'],
   ['Partidos', '/index.html#partidos', (p, q, h) => (p.endsWith('/') || p.endsWith('index.html')) && h === '#partidos'],
-  ['Tablas', '/clasificacion.html', p => p.endsWith('clasificacion.html') || p.endsWith('lideres.html')],
+  ['Tablas', '/clasificacion.html', p => p.endsWith('clasificacion.html')],
   ['Explorar', '/explorar.html'],
 ];
 function links(list) {

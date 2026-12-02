@@ -26,3 +26,16 @@ a.tarjeta:hover{border-color:var(--line)}
   .cmp-bar{bottom:calc(4.4rem + env(safe-area-inset-bottom))}
   label select{width:100%;max-width:100%}
 }
+
+/* Tablas */
+.tabla-in{max-width:100%;overflow-x:auto}
+.tabla-in td:nth-child(1),.tabla-in th:nth-child(1),.tabla-in td:nth-child(2),.tabla-in th:nth-child(2){position:sticky;left:0;z-index:1;background:var(--surface)}
+.tabla-in td:nth-child(1),.tabla-in th:nth-child(1){min-width:2.4rem;width:2.4rem}
+.tabla-in td:nth-child(2),.tabla-in th:nth-child(2){left:2.4rem;white-space:nowrap}
+.tabla-in tr.fav td:nth-child(-n+2){background:var(--hl-bg)}
+.tabla-in th button{min-height:44px;background:none;border:0;color:inherit;font-weight:700;padding:0 .3rem;cursor:pointer}
+.tabla-in th[aria-sort=ascending] button::after{content:" ▲"}
+.tabla-in th[aria-sort=descending] button::after{content:" ▼"}
+#pestanas,#grupos,#escalas{margin-bottom:.4rem}
+#vista h2{margin:.8rem 0 .5rem}
+#escalas[hidden]{display:none}

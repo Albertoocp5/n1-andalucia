@@ -5,4 +5,5 @@ export function montarVistas(root, vistas, ctx) {
   const pinta = () => { root.replaceChildren(); vistas[modo()](root, ctx); };
   window.addEventListener('n1-modo', pinta);
   pinta();
+  return pinta;
 }
