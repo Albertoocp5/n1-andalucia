@@ -175,6 +175,7 @@ function renderHeader() {
   bar.append(info, nav); wrap.append(bar);
   head.replaceChildren(top, wrap);
   const bottom = el('nav', null, 'bottom-nav'); bottom.setAttribute('aria-label', 'Accesos rápidos'); bottom.append(...links(BOTTOM));
+  window.addEventListener('hashchange', () => bottom.replaceChildren(...links(BOTTOM)));
   document.body.append(bottom);
   setTheme(document.documentElement.dataset.theme);
   window.addEventListener('n1-comparar', () => {

@@ -4,8 +4,16 @@
 <header class="masthead"><div class="frame brandbar"><a class="brand" href="/"><span class="badge">N1</span><span>PRIMERA NACIONAL<small>ANDALUCÍA</small></span></a><span class="season">Temporada 2026/27</span></div>
 <nav class="frame mainnav" aria-label="Competición"></nav></header>
 <main class="frame">
-<a id="partidos"></a><section id="marcador"><div class="section-head"><div><small class="kicker">N1 MASCULINA · TEMPORADA 2026/27</small><h1>Resultados de la jornada</h1><p class="stamp" id="roundState"></p></div><div class="round-pick"><button type="button" id="prevRound" aria-label="Jornada anterior">‹</button><label>Jornada<select id="week"></select></label><button type="button" id="nextRound" aria-label="Jornada siguiente">›</button></div></div>
+<section id="enDirecto" hidden></section>
+<section id="ultimos"><h2 class="h-sec">Últimos resultados</h2><div id="ultimosLista" class="board"></div></section>
+<section class="puertas rejilla-tarjetas" aria-label="Secciones">
+<a class="tarjeta" href="#partidos"><b>Partidos</b><span>Resultados y calendario por jornada.</span></a>
+<a class="tarjeta" href="/clasificacion.html"><b>Tablas</b><span>Clasificación de cada grupo.</span></a>
+<a class="tarjeta" href="/avanzada.html?tab=jugadores"><b>Jugadores</b><span>Listado completo con filtros.</span></a>
+<a class="tarjeta" href="/avanzada.html?tab=equipos"><b>Equipos</b><span>Cómo juega cada club.</span></a>
+</section>
+<a id="partidos"></a><section id="marcador"><div class="section-head"><div><small class="kicker">N1 MASCULINA · TEMPORADA 2026/27</small><h1>Partidos</h1><p class="stamp" id="roundState"></p></div><div class="round-pick"><button type="button" id="prevRound" aria-label="Jornada anterior">‹</button><label>Jornada<select id="week"></select></label><button type="button" id="nextRound" aria-label="Jornada siguiente">›</button></div></div>
 <label class="scoutSearch">Buscar jugador o equipo<input id="scoutSearch" type="search" placeholder="Nombre, apellidos o club"></label><div id="scoutHits"></div><div class="tools"><div id="groupTabs" role="group" aria-label="Filtrar grupo"></div><span id="feedState" aria-live="polite">Consultando marcadores…</span></div><div id="board" class="board"></div></section>
-<section><h2>Explorar la competición</h2><div class="analysis-links"><a href="/clasificacion.html">Clasificación</a><a href="/lideres.html">Líderes</a><a href="/comparar.html">Comparar jugadores o equipos</a><a href="/avanzada.html?tab=jugadores">Todos los jugadores</a><a href="/avanzada.html?tab=equipos" class="solo-ana">Equipos: ratings y cuatro factores</a><a href="/avanzada.html?tab=tiro" class="solo-ana">Mapas de tiro</a><a href="/avanzada.html?tab=simulador" class="solo-ana">Simulador de clasificación</a><a href="/liga.html#mapa" class="solo-ana">Mapa de jugadores</a><a href="/liga.html#archivo" class="solo-ana">Historial de pronósticos</a><a href="/avanzada.html?tab=glosario">Glosario</a></div></section></main><dialog id="scoutDialog"><button id="closeScout" class="close">Cerrar</button><article id="scoutBody"></article></dialog><dialog id="matchDialog"><button class="close" id="dismiss">Cerrar</button><article id="matchBody"></article></dialog>
+</main><dialog id="scoutDialog"><button id="closeScout" class="close">Cerrar</button><article id="scoutBody"></article></dialog><dialog id="matchDialog"><button class="close" id="dismiss">Cerrar</button><article id="matchBody"></article></dialog>
 <footer><div class="frame">Primera Nacional masculina de Andalucía · 2026/27<br><a href="https://play.google.com/store/apps/details?id=com.indalweb.aficionFAB">Afición FAB</a> · <a href="/andalucia.html#cobertura">Cobertura estadística</a></div></footer>
 </body></html>

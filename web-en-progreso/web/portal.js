@@ -1,9 +1,11 @@
 import {initScout} from './scouting.js';
-import {equipo as eq, jugador as pn, botonComparar, escudo, avatar, modo as modoActual, equipoFavorito, setEquipoFavorito, botonSeguir, instalable, instalar} from './comun.js';
+import {equipo as eq, jugador as pn, botonComparar, escudo, avatar, equipoFavorito, setEquipoFavorito, botonSeguir, instalable, instalar} from './comun.js';
 import {standings, formaNode} from './clasif.js';
 import * as avisos from './avisos.js';
 import {hayQueSeguir, consultar, jugadas as jugadasDirecto, actaDirecto} from './directo.js';
 import {pintarActa, pintarEnPista, mejorDelPartido} from './acta.js';
+import {montarVistas} from './vista.js';
+import {frasePuesto, fmtNum} from './frases.js';
 const $ = selector => document.querySelector(selector);
 const make = (tag,text,cls) => {
   const node=document.createElement(tag);
@@ -84,7 +86,11 @@ async function loadClocks(){
 function renderBoard(){
   const favLive=equipoFavorito(),esFav=g=>favLive&&(g.home===favLive||g.away===favLive);
   const live=games.filter(g=>g.status==='En juego').sort((a,b)=>esFav(b)-esFav(a)||a.group.localeCompare(b.group));
-  const liveBlock=live.length?(()=>{const b=make('div',null,'block live-block');const h=make('div','● EN DIRECTO','group-head');h.append(make('small',live.length+(live.length>1?' partidos':' partido')+' · se actualiza solo'));b.append(h,...live.map(drawGame));return b})():null;
+  const dir=$('#enDirecto');dir.hidden=!live.length;
+  if(live.length){const b=make('div',null,'block live-block');const h=make('div','● EN DIRECTO','group-head');h.append(make('small',live.length+(live.length>1?' partidos':' partido')+' · se actualiza solo'));b.append(h,...live.map(drawGame));dir.replaceChildren(b)}
+  else dir.replaceChildren();
+  const fin=games.filter(g=>g.status==='Final'&&g.score).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).slice(0,6);
+  $('#ultimosLista').replaceChildren(...(fin.length?fin.map(drawGame):[make('p','Aún no hay partidos terminados.','empty')]));
   const blocks=(activeGroup?[activeGroup]:groups).map(group=>{
     const rows=weekGames(week,group),block=make('div',null,'block');
     const head=make('div','GRUPO '+group,'group-head');
@@ -93,7 +99,7 @@ function renderBoard(){
     const more=make('a','Clasificación del grupo '+group+' →','group-link');more.href='/clasificacion.html?grupo='+group;block.append(more);
     return block;
   });
-  $('#board').replaceChildren(...(liveBlock?[liveBlock]:[]),...blocks);
+  $('#board').replaceChildren(...blocks);
 }
 const fieldNames=['MIN','PTS','T2','T3','TL','REB','AST','ROB','PER','TAP','FC','FR','+/−','VAL'];
 function leaderText(game){
@@ -153,6 +159,51 @@ function showGame(g,inicial='resumen'){
   if(g.venue)body.append(make('p',g.venue,'match-venue'));
   if(!(g.liveScore||g.score)){body.append(preview(g,games));if(!$('#matchDialog').open)$('#matchDialog').showModal();return}
 
+  const vista=make('div');body.append(vista);
+  let refrescar=()=>{};
+  // Si la ficha ya se ha cerrado o sustituido, una vista antigua no se vuelve a pintar.
+  const si=f=>r=>{if(r.isConnected)refrescar=f(r,g,inicial)};
+  montarVistas(vista,{aficionado:si(vistaAficionado),analista:si(vistaAnalista)});
+  if(!$('#matchDialog').open)$('#matchDialog').showModal();
+  // En directo: marcador, quinteto en pista y acta se refrescan cada 15 s mientras la ventana esté abierta.
+  const vivo=()=>{liveTimer=setTimeout(async()=>{if(!$('#matchDialog').open||!body.contains(marcador))return;pintaMarcador();if(g.status==='En juego'||directoDe(g)?.status==='En juego'){await refrescar();vivo()}else refrescar()},15000)};
+  if(g.status==='En juego')vivo();
+}
+function opcionesActa(g){
+  const ids=new Map();
+  (g.box||[]).forEach(t=>{const lado=key(t.team)===key(g.home)?0:1;for(const r of t.rows)ids.set(lado+'|'+key(r[1]),r[0])});
+  return (enPista,terminado)=>({equipos:[eq(g.home),eq(g.away)],jugador:pn,enPista,terminado,
+    enlace:(f,lado)=>{const id=ids.get(lado+'|'+key(f.n));return id?'/jugador.html?id='+encodeURIComponent(id):null}});
+}
+// Vista Aficionado de la ficha: crónica, puntos por cuarto, mejor del partido y acta en un desplegable.
+function vistaAficionado(root,g,inicial){
+  const terminado=g.status==='Final'&&g.score;
+  if(g.verified&&terminado)root.append(make('p',eq(g.score[0]>g.score[1]?g.home:g.away)+' ganó por '+Math.abs(g.score[0]-g.score[1])+' puntos. '+leaderText(g),'cronica'));
+  const cuartos=make('div'),mejor=make('div'),acta=make('details',null,'acta-desplegable');
+  acta.open=inicial==='acta';acta.append(make('summary','Acta del partido'),make('p','Cargando el acta…','acta-nota'));
+  const mas=action('Ver análisis completo →',()=>document.querySelector('.modo-switch [data-m=analista]')?.click(),'link-btn');
+  root.append(cuartos,mejor,acta,mas);
+  async function pintar(){
+    const datos=await cargarActa(g);
+    if(!root.isConnected)return;
+    cuartos.replaceChildren();mejor.replaceChildren();
+    if(!datos){acta.replaceChildren(make('summary','Acta del partido'),make('p','Estadísticas individuales pendientes de un acta verificable.'));return}
+    const per=datos.acta.periodos||[];
+    if(per.length){
+      const t=make('table',null,'acta-cuartos'),h=make('tr');
+      h.append(make('th',''),...per.map((_,i)=>make('th',i<4?i+1+'.º':'Prórroga')),make('th','Total'));t.append(h);
+      [g.home,g.away].forEach((n,l)=>{const tr=make('tr');tr.append(make('td',eq(n),'l'),...per.map(p=>make('td',fmtNum(Number(p[l]),0))),make('td',fmtNum(per.reduce((a,p)=>a+(Number(p[l])||0),0),0),'tot'));t.append(tr)});
+      const w=make('div',null,'table-wrap');w.append(t);cuartos.append(make('h3','Puntos por cuarto'),w);
+    }
+    const mvp=!datos.vivo&&terminado?mejorDelPartido(datos.acta):null;
+    if(mvp){const p=make('p',null,'acta-mvp'),f=mvp.f;p.append(make('b','★ Mejor del partido: '),pn(f.n)+' ('+eq([g.home,g.away][mvp.lado])+') · '+fmtNum(f.pts,0)+' puntos, '+fmtNum(f.ro+f.rd,0)+' rebotes y '+fmtNum(f.ast,0)+' asistencias');mejor.append(p)}
+    const pista=datos.enPista?.some(l=>l.length)?datos.enPista:null;
+    acta.replaceChildren(make('summary','Acta del partido'),pintarActa(datos.acta,opcionesActa(g)(pista?pista.map(l=>new Set(l.map(j=>String(j.dorsal)))):null,!datos.vivo&&terminado)));
+  }
+  pintar();
+  return pintar;
+}
+function vistaAnalista(root,g,inicial){
   const pestanas=[['resumen','Resumen'],['acta',g.status==='En juego'?'Acta en directo':'Acta'],['jugadas','Jugada a jugada'],['avanzado','Avanzado',1]];
   const bar=make('div',null,'match-tabs');bar.setAttribute('role','tablist');
   const secciones={};
@@ -162,11 +213,10 @@ function showGame(g,inicial='resumen'){
     secciones[k]=make('section',null,'match-panel'+(k==='avanzado'?' solo-ana':''));
   }
   function elegir(k){
-    if(k==='avanzado'&&modoActual()!=='analista')k='resumen';
     for(const b of bar.children)b.setAttribute('aria-selected',String(b.dataset.tab===k));
     for(const [n,sec] of Object.entries(secciones))sec.hidden=n!==k;
   }
-  body.append(bar,...Object.values(secciones));
+  root.append(bar,...Object.values(secciones));
 
   // Resumen
   const res=secciones.resumen,enPistaBox=make('div'),resActa=make('div');
@@ -181,10 +231,7 @@ function showGame(g,inicial='resumen'){
 
   // Acta
   const actaSec=secciones.acta;actaSec.append(make('p','Cargando el acta…','acta-nota'));
-  const ids=new Map();
-  (g.box||[]).forEach(t=>{const lado=key(t.team)===key(g.home)?0:1;for(const r of t.rows)ids.set(lado+'|'+key(r[1]),r[0])});
-  const opciones=(enPista,terminado)=>({equipos:[eq(g.home),eq(g.away)],jugador:pn,enPista,terminado,
-    enlace:(f,lado)=>{const id=ids.get(lado+'|'+key(f.n));return id?'/jugador.html?id='+encodeURIComponent(id):null}});
+  const opciones=opcionesActa(g);
   async function pintarDatos(){
     const datos=await cargarActa(g);
     if(!datos){actaSec.replaceChildren(g.box?.length?cajaAntigua(g):make('p','Estadísticas individuales pendientes de un acta verificable.'));return}
@@ -214,10 +261,7 @@ function showGame(g,inicial='resumen'){
   if(g.box?.length&&!g.verified)res.append(make('p','La suma de puntos individuales o el desglose disponible difiere del marcador. Revisión pendiente.'));
 
   elegir(inicial);
-  if(!$('#matchDialog').open)$('#matchDialog').showModal();
-  // En directo: marcador, quinteto en pista y acta se refrescan cada 15 s mientras la ventana esté abierta.
-  const vivo=()=>{liveTimer=setTimeout(async()=>{if(!$('#matchDialog').open||!body.contains(marcador))return;pintaMarcador();if(g.status==='En juego'||directoDe(g)?.status==='En juego'){await pintarDatos();vivo()}else pintarDatos()},15000)};
-  if(g.status==='En juego')vivo();
+  return pintarDatos;
 }
 const playLabels={
   'CANASTA-1P':'Tiro libre anotado','CANASTA-2P':'Canasta de dos','CANASTA-3P':'Triple',
@@ -267,7 +311,7 @@ async function showFabTimeline(game,section){
 }
 // ---------- Tu equipo: tarjeta en la portada ----------
 const tuEquipo=make('section',null,'tu-equipo');
-document.querySelector('#marcador').before(tuEquipo);
+document.querySelector('#enDirecto').before(tuEquipo);
 function selectorEquipo(texto){
   const lab=make('label',texto,'tu-equipo-elegir');const sel=make('select');
   sel.append(new Option('Elige un equipo…',''));
@@ -278,10 +322,10 @@ function pintarTuEquipo(){
   const fav=equipoFavorito();
   const grupo=fav&&groups.find(gr=>(season.groups[gr]||[]).includes(fav));
   if(!fav||!grupo){
-    const cab=make('div',null,'tu-equipo-vacio');
-    cab.append(make('b','★ Tu equipo'),make('span','Elige tu equipo y lo verás destacado en toda la web: su próximo partido, su puesto y sus jugadores.'),selectorEquipo(''));
-    tuEquipo.replaceChildren(cab);return;
+    tuEquipo.replaceChildren();tuEquipo.hidden=true;return; // sin favorito no hay tarjeta; se elige en la ficha del equipo
+
   }
+  tuEquipo.hidden=false;
   const tabla=standings(games.filter(g=>g.group===grupo),season.groups[grupo]);
   const fila=tabla.find(r=>r.equipo===fav);
   const suyos=games.filter(g=>g.home===fav||g.away===fav).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
@@ -294,7 +338,8 @@ function pintarTuEquipo(){
   nombre.append(make('small','★ TU EQUIPO · GRUPO '+grupo,'kicker'),a);
   const datos=make('div',null,'tu-equipo-datos');
   if(fila){
-    datos.append(make('span',null,'pos'));datos.lastChild.append(make('b',fila.pos+'.º'),' de '+tabla.length);
+    datos.append(make('span',frasePuesto(fila.pos,tabla.length,'su grupo'),'pos'));
+    const nr=Number(String(fila.racha).slice(1));if(nr)datos.append(make('span','Racha: '+nr+(fila.racha[0]==='G'?' victoria':' derrota')+(nr>1?'s':'')+' seguida'+(nr>1?'s':'')));
     datos.append(make('span',fila.g+' ganados · '+fila.p+' perdidos'));
     const f=make('span');f.append(formaNode(fila));datos.append(f);
   }
@@ -395,22 +440,27 @@ const sg=v=>v==null?'—':(v>0?'+':'')+fx(v);
 async function showAdvanced(game,section){
   const id=game.url?.split('?')[0].split('/').at(-1);
   let a;
-  try{const r=await fetch('/api/avanzadas?partido='+encodeURIComponent(id));if(!r.ok)return;a=await r.json();}catch{return}
+  const pendiente=()=>section.append(make('p','Disponible al terminar','acta-nota'));
+  try{const r=await fetch('/api/avanzadas?partido='+encodeURIComponent(id));if(!r.ok)return pendiente();a=await r.json();}catch{return pendiente()}
   const [H,A]=a.equipos, short=n=>eq(n).split(' ').slice(-2).join(' ');
   const ana=(...nodes)=>{for(const n of nodes){n.classList.add('solo-ana');section.append(n)}};
-  const keys=make('div',null,'keys');
-  const head=make('div',null,'key-row');head.append(make('b',short(H)),make('span'),make('span','',''),make('span'),make('b',short(A)));
-  keys.append(head);
-  for(const [k,label,max,low,tipKey] of [['ts','TS%',80],['efg','eFG%',75],['orb','Reb. ofensivo %',60,false,'ORB%'],['tov','Pérdidas %',35,true,'TOV%'],['ftr','Tiros libres / tiro',0.8,false,'FTr'],['ast','Canastas asistidas %',90,false,'AST%'],['off','Puntos por 100 pos.',140,false,'Ataque']]){
-    const [h,w]=a.claves.map(c=>c[k]);
-    const row=make('div',null,'key-row');
-    const bar=(v,side)=>{const b=make('div',null,'bar '+side),i=make('i');i.style.width=Math.min(100,100*(v||0)/max)+'%';b.append(i);return b};
-    const better=low?(h<w?0:1):(h>w?0:1);
-    const vh=make('span',fx(h,k==='ftr'?2:1),'v'+(better===0?' win':'')),vw=make('span',fx(w,k==='ftr'?2:1),'v'+(better===1?' win':''));
-    const lab=make('span',label,'label');lab.dataset.tip=tipKey||label;lab.tabIndex=0;
-    row.append(vh,bar(h,'home'),lab,bar(w,'away'),vw);keys.append(row);
-  }
-  ana(make('h3','Claves del partido'),keys);
+  const claves=defs=>{
+    const keys=make('div',null,'keys');
+    const head=make('div',null,'key-row');head.append(make('b',short(H)),make('span'),make('span','',''),make('span'),make('b',short(A)));
+    keys.append(head);
+    for(const [k,label,max,low,tipKey] of defs){
+      const [h,w]=a.claves.map(c=>c[k]);
+      const row=make('div',null,'key-row');
+      const bar=(v,side)=>{const b=make('div',null,'bar '+side),i=make('i');i.style.width=Math.min(100,100*(v||0)/max)+'%';b.append(i);return b};
+      const better=low?(h<w?0:1):(h>w?0:1);
+      const vh=make('span',fx(h,k==='ftr'?2:1),'v'+(better===0?' win':'')),vw=make('span',fx(w,k==='ftr'?2:1),'v'+(better===1?' win':''));
+      const lab=make('span',label,'label');lab.dataset.tip=tipKey||label;lab.tabIndex=0;
+      row.append(vh,bar(h,'home'),lab,bar(w,'away'),vw);keys.append(row);
+    }
+    return keys;
+  };
+  ana(make('h3','Cuatro factores'),claves([['efg','eFG%',75],['tov','Pérdidas %',35,true,'TOV%'],['orb','Reb. ofensivo %',60,false,'ORB%'],['ftr','Tiros libres / tiro',0.8,false,'FTr']]));
+  ana(make('h3','Claves del partido'),claves([['ts','TS%',80],['ast','Canastas asistidas %',90,false,'AST%'],['off','Puntos por 100 pos.',140,false,'Ataque']]));
   const facts=make('p',null,'facts');
   facts.classList.add('solo-ana');
   facts.append(...[['Ritmo',fx(a.claves[0].ritmo)+' pos./40 min'],['Cambios de líder',a.cambiosLider],['Empates',a.empates],['Máx. ventaja',short(H)+' '+a.maxVentaja[0]+' · '+short(A)+' '+a.maxVentaja[1]]].map(([k,v])=>{const s=make('span');s.append(make('b',k+': '),document.createTextNode(v));return s}));
