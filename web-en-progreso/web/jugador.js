@@ -303,7 +303,7 @@ if (player) {
   renderImpacto();
   renderLog(games);
   renderShots();
-  renderScouting($('#plScouting'), player, pocos);
+  renderScouting($('#plScouting'), player, pocos, adv.zonas?.jugadores?.[player.id]);
   $('#pctGroup').onchange = renderPercentiles;
   $('#pctVs').onchange = renderPercentiles;
 }

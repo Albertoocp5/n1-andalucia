@@ -24,6 +24,13 @@ class Avanzadas(unittest.TestCase):
             self.assertLessEqual(t["banquillo"]["pts"], t["pts"])
             self.assertLessEqual(t["banquillo"]["min"], 200 * t["pj"])
 
+    def test_origen_y_parciales(self):
+        for t in self.d["equipos"]:
+            self.assertAlmostEqual(sum(t["origen"].values()), 100, delta=0.3, msg=t["equipo"])
+            pa = t["parciales"]
+            self.assertTrue(all(v >= 0 for v in pa.values()), t["equipo"])
+            self.assertLessEqual(pa["remontadas"], t["v"], t["equipo"])
+
     def test_jugadores(self):
         pf = {}
         for p in self.d["jugadores"]:
@@ -31,6 +38,8 @@ class Avanzadas(unittest.TestCase):
             self.assertEqual(p["casa"]["pj"] + p["fuera"]["pj"], p["pj"])
             self.assertGreaterEqual(p["pf"], 0)
             self.assertGreaterEqual(p["fr"], 0)
+            self.assertEqual(p["vic"]["pj"] + p["der"]["pj"], p["pj"], p["nombre"])
+            self.assertTrue(p["astTov"] is None or p["astTov"] >= 0)
             pf[p["equipo"]] = pf.get(p["equipo"], 0) + p["pf"]
         self.assertEqual(set(pf), {t["equipo"] for t in self.d["equipos"]})
 

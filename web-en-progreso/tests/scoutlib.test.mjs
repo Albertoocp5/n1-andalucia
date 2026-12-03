@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fraseForma } from '../web/frases.js';
-import { casaFuera, vsNivel, dependencia, comoGanarle } from '../web/scoutlib.js';
+import { casaFuera, vsNivel, dependencia, comoGanarle, fraseZonas } from '../web/scoutlib.js';
 
 test('casaFuera', () => {
   const { casa, fuera } = casaFuera([
@@ -94,4 +94,13 @@ test('comoGanarle: pérdidas solo si superan la media; casa/fuera con diferencia
   assert.ok(!/diferencia neta/.test(comoGanarle(dos(5, 8), grupo, []).join(' ')));
   assert.ok(/diferencia neta/.test(comoGanarle(dos(5, 10), grupo, []).join(' ')));
   assert.ok(!/diferencia neta/.test(comoGanarle(eq('Yo', 4, [base, { ...base, local: false, net: 20 }]), grupo, []).join(' ')));
+});
+
+test('fraseZonas: solo con 15 tiros o más y con zona mejor solo si hay muestra', () => {
+  const z = { Aro: { int: 20, anot: 12 }, Pintura: { int: 10, anot: 3 }, 'Triple frontal': { int: 2, anot: 2 } };
+  assert.equal(fraseZonas(z), 'Tira sobre todo en el aro (63 % de sus tiros). Donde más acierta: el aro (60 %).');
+  assert.equal(fraseZonas({ Aro: { int: 14, anot: 7 } }), '');
+  assert.equal(fraseZonas(undefined), '');
+  assert.equal(fraseZonas({ Aro: { int: 10, anot: 5 }, Pintura: { int: 6, anot: 1 } }), 'Tira sobre todo en el aro (63 % de sus tiros). Donde más acierta: el aro (50 %).');
+  assert.equal(fraseZonas({ Aro: { int: 10, anot: 5 }, Pintura: { int: 4, anot: 1 }, 'Triple lateral': { int: 3, anot: 3 } }), 'Tira sobre todo en el aro (59 % de sus tiros). Donde más acierta: el aro (50 %).');
 });

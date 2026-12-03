@@ -74,3 +74,4 @@ html[data-modo=analista] .solo-afi{display:none}
 .pl-head .cmp-btn,.pl-head select,.pl-head>div a{min-height:44px;display:inline-flex;align-items:center}
 .pl-head h1 button{min-height:44px}
 .etq-av{display:inline-block;margin-left:.3rem;padding:0 .4rem;border:1px solid var(--line);border-radius:99px;font-size:.7rem;font-weight:600;color:var(--mute);vertical-align:middle}
+.adv-cards>.adv-note{grid-column:1/-1}

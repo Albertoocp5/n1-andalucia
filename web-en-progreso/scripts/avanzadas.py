@@ -91,6 +91,13 @@ def div(a, b):
     return a / b if b else None
 
 
+def origen(t):
+    """Reparto de los puntos del equipo (%): triples, tiros libres y canastas de 2."""
+    parts = {"t3": 3 * t["tpm"], "tl": t["ftm"], "t2": 2 * (t["fgm"] - t["tpm"])}
+    total = sum(parts.values())
+    return {k: r1(div(100 * v, total)) for k, v in parts.items()}
+
+
 def team_view(t, o, minutes):
     poss = (possessions(t) + possessions(o)) / 2
     return {
@@ -334,6 +341,9 @@ def main():
                 acc["dd"] += row["puntos"] >= 10 and any(v >= 10 for v in (row["reboteofensivo"] + row["rebotedefensivo"], row["asistencias"], row["recuperaciones"], row["taponescometidos"]))
                 acc["pj_" + ("casa" if s == 0 else "fuera")] += 1
                 acc["ppp_" + ("casa" if s == 0 else "fuera")] += row["puntos"]
+                res_key = "vic" if final[s] > final[opp] else "der"
+                acc["pj_" + res_key] += 1
+                acc["ppp_" + res_key] += row["puntos"]
                 if not row.get("quintetotitular"):
                     banco[names[s]][0] += row["puntos"]
                     banco[names[s]][1] += sec / 60
@@ -361,6 +371,15 @@ def main():
             st["pj"] += 1
             st["v"] = st.get("v", 0) + (final[s] > final[1 - s])
             st["min"] += minutes
+            # parciales, ventaja máxima y remontadas (ganar tras ir 10 o más abajo)
+            runs_for = [r["pts"] for r in res["runs"] if r["side"] == s]
+            runs_against = [r["pts"] for r in res["runs"] if r["side"] != s]
+            st["run_f"] = max(st.get("run_f", 0), *runs_for) if runs_for else st.get("run_f", 0)
+            st["run_c"] = max(st.get("run_c", 0), *runs_against) if runs_against else st.get("run_c", 0)
+            st["lead_f"] = max(st.get("lead_f", 0), res["max_lead"][s])
+            st["lead_c"] = max(st.get("lead_c", 0), res["max_lead"][1 - s])
+            worst = min((t[1 + s] - t[2 - s] for t in res["timeline"]), default=0)
+            st["remontadas"] = st.get("remontadas", 0) + (final[s] > final[1 - s] and worst <= -10)
             for k, v in res["team"][s].items():
                 st["t"][k] += v
             for k, v in res["team"][1 - s].items():
@@ -437,6 +456,10 @@ def main():
                           "cuartos": [{"per": per, "pf": int(cuartos[(name, per)][0]), "pc": int(cuartos[(name, per)][1]), "pj": cuartos[(name, per)][2]}
                                       for per in range(1, 6) if (name, per) in cuartos],
                           "banquillo": {"pts": banco[name][0], "min": r1(banco[name][1])},
+                          "origen": origen(st["t"]),
+                          "parciales": {"mayorFavor": int(st["run_f"]), "mayorContra": int(st["run_c"]),
+                                        "ventajaMax": int(st["lead_f"]), "desventajaMax": int(st["lead_c"]),
+                                        "remontadas": int(st["remontadas"])},
                           "partidos": st["partidos"]})
     # posición dentro del grupo para cada métrica
     for k, best_high in (("off", True), ("def", False), ("net", True), ("ritmo", True)):
@@ -472,6 +495,9 @@ def main():
             "pf": int(a["pf"]), "fr": int(a["fr"]), "dd": int(a["dd"]),
             "casa": {"pj": int(a["pj_casa"]), "ppp": r1(div(a["ppp_casa"], a["pj_casa"]))},
             "fuera": {"pj": int(a["pj_fuera"]), "ppp": r1(div(a["ppp_fuera"], a["pj_fuera"]))},
+            "vic": {"pj": int(a["pj_vic"]), "ppp": r1(div(a["ppp_vic"], a["pj_vic"]))},
+            "der": {"pj": int(a["pj_der"]), "ppp": r1(div(a["ppp_der"], a["pj_der"]))},
+            "astTov": r1(div(a["ast"], a["tov"]), 2),
             "clutch": {"pts": int(a["clutch_pts"]), "fgm": int(a["clutch_fgm"]), "fga": int(a["clutch_fga"]), "tov": int(a["clutch_tov"])},
         })
     # on/off: net del equipo sin el jugador

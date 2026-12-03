@@ -59,3 +59,22 @@ export function comoGanarle(equipo, equipos, jugadores, nombre = (n) => n) {
   else if (ok(r.tov) && ok(mTov) && r.tov >= mTov + MARGEN) frases.push(`Fuerza un ${fmtNum(r.tov)} % de pérdidas rivales: cuida el balón.`);
   return frases;
 }
+
+const ZONA = { Aro: 'el aro', Pintura: 'la pintura', 'Media distancia': 'la media distancia', 'Triple esquina': 'el triple de esquina', 'Triple lateral': 'el triple lateral', 'Triple frontal': 'el triple frontal' };
+const ZONA_MIN_TIROS = 15; // tiros mínimos para hablar de zonas
+const ZONA_MIN_ACIERTO = 5; // intentos mínimos en una zona para llamarla la mejor
+
+/** Una frase con la zona donde más tira y donde más acierta; vacía si hay pocos tiros. */
+export function fraseZonas(zonas) {
+  const lista = Object.entries(zonas || {}).filter(([z, v]) => ZONA[z] && v?.int > 0);
+  const total = lista.reduce((a, [, v]) => a + v.int, 0);
+  if (total < ZONA_MIN_TIROS) return '';
+  const [zf, vf] = lista.reduce((a, b) => (b[1].int > a[1].int ? b : a));
+  let f = `Tira sobre todo en ${ZONA[zf]} (${fmtNum(100 * vf.int / total, 0)} % de sus tiros).`;
+  const buenas = lista.filter(([, v]) => v.int >= ZONA_MIN_ACIERTO);
+  if (buenas.length) {
+    const [zm, vm] = buenas.reduce((a, b) => (b[1].anot / b[1].int > a[1].anot / a[1].int ? b : a));
+    f += ` Donde más acierta: ${ZONA[zm]} (${fmtNum(100 * vm.anot / vm.int, 0)} %).`;
+  }
+  return f;
+}
