@@ -52,11 +52,11 @@ test('comoGanarle: contenido', () => {
   assert.deepEqual(comoGanarle(eq('Yo', 4), grupo, []), []);
   assert.deepEqual(comoGanarle({ ...eq('Yo', 4), partidos: undefined }, grupo, []), []);
   assert.deepEqual(comoGanarle(null, grupo, []), []);
-  const e = { ...eq('Yo', 4, [base, { ...base, local: false, net: 9 }]), rival: { efg: 58, tov: 15, orb: 33 } };
+  const e = { ...eq('Yo', 4, [base, base, { ...base, local: false, net: 12 }, { ...base, local: false, net: 12 }]), rival: { efg: 58, tov: 15, orb: 33 } };
   assert.deepEqual(comoGanarle(e, [...grupo, e], gente), [
     'Concede un tiro efectivo del 58,0 %, por encima de la media del grupo (55,3 %): ataca con tiros abiertos.',
     'Concede un 33,0 % de rebote ofensivo, más que la media del grupo (30,3 %): insiste en la segunda oportunidad.',
-    'Su diferencia neta es 5,0 en casa y 9,0 fuera: es más vulnerable en su pista.',
+    'Su diferencia neta es 5,0 en casa y 12,0 fuera: es más vulnerable en su pista.',
     'PEREZ, X anota el 80 % de sus puntos: limítalo a él.',
   ]);
   assert.ok(comoGanarle(e, [...grupo, e], gente, () => 'Xavi').join(' ').includes('Xavi anota'));
@@ -71,7 +71,8 @@ test('comoGanarle: tiro efectivo y rebote solo si superan la media del grupo', (
 test('comoGanarle: máximo anotador solo con peso y muestra suficientes', () => {
   const rep = [{ equipo: 'Yo', nombre: 'A', pts: 25 }, { equipo: 'Yo', nombre: 'B', pts: 25 }, { equipo: 'Yo', nombre: 'C', pts: 25 }, { equipo: 'Yo', nombre: 'D', pts: 25 }];
   assert.ok(!/anota el/.test(comoGanarle(e0(), grupo, rep).join(' ')));
-  assert.ok(/Fuerza un 15,0 % de pérdidas/.test(comoGanarle(e0(), grupo, rep).join(' ')));
+  const pr = { ...e0(), rival: { efg: 55, orb: 30, tov: 17 } };
+  assert.ok(/Fuerza un 17,0 % de pérdidas/.test(comoGanarle(pr, [...grupo, pr], rep).join(' ')));
   const poco = { ...e0(), pj: 2 };
   assert.ok(!/anota el/.test(comoGanarle(poco, grupo, gente).join(' ')));
   const justo = [{ equipo: 'Yo', nombre: 'A', pts: 30 }, { equipo: 'Yo', nombre: 'B', pts: 70 }];
@@ -84,4 +85,13 @@ test('comoGanarle: sin dato no hay frase, ni «—», ni siglas', () => {
   assert.deepEqual(comoGanarle(e, grupo, gente), ['Fuerza un 17,0 % de pérdidas rivales: cuida el balón.']);
   assert.ok(!/—|NaN|undefined|eFG/.test(comoGanarle(e0(), grupo, gente).join(' ')));
   assert.deepEqual(comoGanarle({ ...e0(), rival: undefined }, grupo, []), []);
+});
+
+test('comoGanarle: pérdidas solo si superan la media; casa/fuera con diferencia y muestra mínimas', () => {
+  const rep = [{ equipo: 'Yo', nombre: 'A', pts: 25 }, { equipo: 'Yo', nombre: 'B', pts: 25 }, { equipo: 'Yo', nombre: 'C', pts: 25 }, { equipo: 'Yo', nombre: 'D', pts: 25 }];
+  assert.ok(!/pérdidas/.test(comoGanarle(e0(), grupo, rep).join(' ')));
+  const dos = (a, b) => ({ ...eq('Yo', 4, [{ ...base, net: a }, { ...base, net: a }, { ...base, local: false, net: b }, { ...base, local: false, net: b }]) });
+  assert.ok(!/diferencia neta/.test(comoGanarle(dos(5, 8), grupo, []).join(' ')));
+  assert.ok(/diferencia neta/.test(comoGanarle(dos(5, 10), grupo, []).join(' ')));
+  assert.ok(!/diferencia neta/.test(comoGanarle(eq('Yo', 4, [base, { ...base, local: false, net: 20 }]), grupo, []).join(' ')));
 });

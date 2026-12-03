@@ -32,6 +32,8 @@ export function dependencia(jugadores, nombreEquipo) {
 const ok = (v) => v != null && Number.isFinite(v);
 
 const MARGEN = 1; // puntos porcentuales sobre la media del grupo para llamarlo «clara» ventaja
+const CF_MIN_DIF = 5; // diferencia neta mínima entre casa y fuera para hablar de vulnerabilidad
+const CF_MIN_PJ = 2; // partidos mínimos en cada lado
 const DEP_MIN_PCT = 30; // peso mínimo del máximo anotador para señalarlo
 const DEP_MIN_PJ = 3; // partidos mínimos para fiarse de ese peso
 const mediaRival = (equipo, equipos, k) => {
@@ -46,14 +48,14 @@ export function comoGanarle(equipo, equipos, jugadores, nombre = (n) => n) {
   const r = equipo.rival || {};
   const { casa, fuera } = casaFuera(ps);
   const frases = [];
-  const mEfg = mediaRival(equipo, equipos, 'efg'), mOrb = mediaRival(equipo, equipos, 'orb');
+  const mEfg = mediaRival(equipo, equipos, 'efg'), mOrb = mediaRival(equipo, equipos, 'orb'), mTov = mediaRival(equipo, equipos, 'tov');
   if (ok(r.efg) && ok(mEfg) && r.efg >= mEfg + MARGEN) frases.push(`Concede un tiro efectivo del ${fmtNum(r.efg)} %, por encima de la media del grupo (${fmtNum(mEfg)} %): ataca con tiros abiertos.`);
   if (ok(r.orb) && ok(mOrb) && r.orb >= mOrb + MARGEN) frases.push(`Concede un ${fmtNum(r.orb)} % de rebote ofensivo, más que la media del grupo (${fmtNum(mOrb)} %): insiste en la segunda oportunidad.`);
-  if (ok(casa.net) && ok(fuera.net)) {
+  if (ok(casa.net) && ok(fuera.net) && casa.pj >= CF_MIN_PJ && fuera.pj >= CF_MIN_PJ && Math.abs(casa.net - fuera.net) >= CF_MIN_DIF) {
     frases.push(`Su diferencia neta es ${fmtNum(casa.net)} en casa y ${fmtNum(fuera.net)} fuera: ${casa.net > fuera.net ? 'es más vulnerable a domicilio' : 'es más vulnerable en su pista'}.`);
   }
   const dep = dependencia(jugadores, equipo.equipo);
   if (dep && dep.pct >= DEP_MIN_PCT && (equipo.pj ?? ps.length) >= DEP_MIN_PJ) frases.push(`${nombre(dep.nombre)} anota el ${dep.pct} % de sus puntos: limítalo a él.`);
-  else if (ok(r.tov)) frases.push(`Fuerza un ${fmtNum(r.tov)} % de pérdidas rivales: cuida el balón.`);
+  else if (ok(r.tov) && ok(mTov) && r.tov >= mTov + MARGEN) frases.push(`Fuerza un ${fmtNum(r.tov)} % de pérdidas rivales: cuida el balón.`);
   return frases;
 }
