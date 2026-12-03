@@ -36,3 +36,24 @@ test('sin navegador ni localStorage no lanza', () => {
   assert.equal(getEstilo(), 'clasico');
   assert.doesNotThrow(() => setEstilo('neon'));
 });
+
+import { opcionesEstilo, siguienteOpcion } from '../web/estilo.js';
+test('opcionesEstilo: mi-equipo desactivado sin favorito, con pista', () => {
+  const sin = opcionesEstilo(false), con = opcionesEstilo(true);
+  assert.equal(sin.length, 7);
+  assert.deepEqual(sin.filter(o => o.desactivado).map(o => o.id), ['mi-equipo']);
+  assert.equal(sin.find(o => o.id === 'mi-equipo').pista, 'Elige primero tu equipo');
+  assert.equal(con.some(o => o.desactivado), false);
+  for (const o of sin) assert.ok(o.bg && o.surface && o.acento && o.nombre);
+});
+test('siguienteOpcion: flechas con vuelta, saltando desactivadas, Inicio/Fin', () => {
+  const o = opcionesEstilo(false); // índice 6 desactivado
+  assert.equal(siguienteOpcion(o, 0, 'ArrowRight'), 1);
+  assert.equal(siguienteOpcion(o, 0, 'ArrowLeft'), 5);
+  assert.equal(siguienteOpcion(o, 5, 'ArrowDown'), 0);
+  assert.equal(siguienteOpcion(o, 3, 'ArrowUp'), 2);
+  assert.equal(siguienteOpcion(o, 3, 'Home'), 0);
+  assert.equal(siguienteOpcion(o, 3, 'End'), 5);
+  assert.equal(siguienteOpcion(opcionesEstilo(true), 6, 'ArrowRight'), 0);
+  assert.equal(siguienteOpcion(o, 3, 'a'), 3);
+});

@@ -10,6 +10,22 @@ export const ESTILOS = [
   { id: 'minimal', nombre: 'Minimal', color: '#111111' },
   { id: 'mi-equipo', nombre: 'Mi equipo', color: '#8FA6FF' },
 ];
+// bg/surface/acento: solo para las miniaturas del selector (no son las variables del tema)
+const MINI = { clasico: ['#E9ECF5', '#FFFFFF', '#FF6B2C'], oscuro: ['#0A1128', '#101A3A', '#FF6B2C'], parquet: ['#F3E7D3', '#FFFAF0', '#B34A0B'],
+  neon: ['#05080A', '#0C1317', '#19E6C1'], verde: ['#E8F1EA', '#FFFFFF', '#0B6B2F'], minimal: ['#FFFFFF', '#F5F5F5', '#111111'], 'mi-equipo': ['#E9ECF5', '#FFFFFF', '#8FA6FF'] };
+for (const e of ESTILOS) [e.bg, e.surface, e.acento] = MINI[e.id];
+/** Opciones del selector; «Mi equipo» no se puede elegir sin equipo favorito. */
+export const opcionesEstilo = hayFavorito => ESTILOS.map(e => e.id === 'mi-equipo' && !hayFavorito ? { ...e, desactivado: true, pista: 'Elige primero tu equipo' } : { ...e });
+/** Índice al que mueve el foco una tecla de flecha/Inicio/Fin (cíclico, salta desactivadas); `i` si la tecla no navega. */
+export function siguienteOpcion(opciones, i, tecla) {
+  const ok = opciones.map((o, k) => o.desactivado ? -1 : k).filter(k => k >= 0), n = opciones.length;
+  if (tecla === 'Home') return ok[0];
+  if (tecla === 'End') return ok.at(-1);
+  const d = ['ArrowRight', 'ArrowDown'].includes(tecla) ? 1 : ['ArrowLeft', 'ArrowUp'].includes(tecla) ? -1 : 0;
+  if (!d) return i;
+  for (let k = 1; k <= n; k++) { const j = (i + d * k + n * k) % n; if (!opciones[j].desactivado) return j; }
+  return i;
+}
 const OSCUROS = ['oscuro', 'neon'];
 export const normalizarEstilo = id => ESTILOS.some(e => e.id === id) ? id : 'clasico';
 export const estiloPorDefecto = prefiereOscuro => prefiereOscuro ? 'oscuro' : 'clasico';
