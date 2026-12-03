@@ -1,6 +1,7 @@
 // Piezas comunes a todas las páginas: menú, modo Aficionado/Analista, explicaciones emergentes,
 // comparador, nombres legibles y puestos («3.º de 142»).
 import { term } from './glosario.js';
+import { coincide } from './texto.js';
 
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 const store = {
@@ -101,8 +102,8 @@ const TOP = [
 ];
 const NAV = [
   ['Jornadas', './index.html', p => p.endsWith('/') || p.endsWith('index.html')],
-  ['Clasificación', './clasificacion.html'],
-  ['Líderes', './lideres.html'],
+  ['Clasificación', './clasificacion.html', (p, q) => p.endsWith('clasificacion.html') && q.get('tab') !== 'lideres'],
+  ['Líderes', './clasificacion.html?tab=lideres', (p, q) => p.endsWith('clasificacion.html') && q.get('tab') === 'lideres'],
   ['Jugadores', './avanzada.html?tab=jugadores', (p, q) => p.endsWith('jugador.html') || p.endsWith('avanzada.html') && q.get('tab') === 'jugadores'],
   ['Equipos', './avanzada.html?tab=equipos', (p, q) => p.endsWith('equipo.html') || p.endsWith('avanzada.html') && q.get('tab') === 'equipos'],
   ['Estadística avanzada', './avanzada.html', (p, q) => p.endsWith('avanzada.html') && !['jugadores', 'equipos', 'simulador', 'glosario'].includes(q.get('tab')), 1],
@@ -110,16 +111,16 @@ const NAV = [
   ['Laboratorio', './liga.html', p => p.endsWith('liga.html') || p.endsWith('andalucia.html'), 1],
 ];
 const BOTTOM = [
-  ['Inicio', './index.html', p => p.endsWith('/') || p.endsWith('index.html')],
-  ['Clasificación', './clasificacion.html'],
-  ['Líderes', './lideres.html'],
-  ['Comparar', './comparar.html'],
+  ['Inicio', './index.html', (p, q, h) => (p.endsWith('/') || p.endsWith('index.html')) && h !== '#partidos'],
+  ['Partidos', './index.html#partidos', (p, q, h) => (p.endsWith('/') || p.endsWith('index.html')) && h === '#partidos'],
+  ['Tablas', './clasificacion.html', p => p.endsWith('clasificacion.html')],
+  ['Explorar', './explorar.html'],
 ];
 function links(list) {
-  const p = location.pathname, q = new URLSearchParams(location.search);
+  const p = location.pathname, q = new URLSearchParams(location.search), h = location.hash;
   return list.map(([label, href, match, ana]) => {
     const a = el('a', label); a.href = href;
-    if (match ? match(p, q) : p.endsWith(href.split('/').pop())) a.setAttribute('aria-current', 'page');
+    if (match ? match(p, q, h) : p.endsWith(href.split('/').pop())) a.setAttribute('aria-current', 'page');
     if (ana) a.classList.add('solo-ana');
     return a;
   });
@@ -133,14 +134,13 @@ function globalSearch() {
   const box = el('div', null, 'gsearch');
   const input = el('input'); input.type = 'search'; input.placeholder = 'Buscar jugador o equipo'; input.setAttribute('aria-label', 'Buscar jugador o equipo');
   const out = el('div', null, 'gs-results');
-  const norm = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   input.addEventListener('focus', () => { searchData ||= fetch('./api/avanzadas').then(r => r.ok ? r.json() : null).catch(() => null); });
   input.addEventListener('input', async () => {
-    const words = norm(input.value.trim()).split(/\s+/).filter(Boolean);
-    if (!words.length) { out.replaceChildren(); return; }
+    const q = input.value;
+    if (!q.trim()) { out.replaceChildren(); return; }
     const d = await (searchData ||= fetch('./api/avanzadas').then(r => r.ok ? r.json() : null).catch(() => null));
     if (!d) return;
-    const hit = s => words.every(w => norm(s).includes(w));
+    const hit = s => coincide(q, s);
     const teams = d.equipos.filter(t => hit(t.equipo)).slice(0, 4).map(t => { const a = el('a'); a.href = './equipo.html?n=' + encodeURIComponent(t.equipo); a.append(el('b', equipo(t.equipo)), el('small', 'Equipo · grupo ' + t.grupo)); return a; });
     const players = d.jugadores.filter(p => hit(p.nombre)).sort((a, b) => b.min - a.min).slice(0, 8).map(p => { const a = el('a'); a.href = './jugador.html?id=' + encodeURIComponent(p.id); a.append(el('b', jugador(p.nombre)), el('small', equipo(p.equipo) + ' · grupo ' + p.grupo)); return a; });
     out.replaceChildren(...teams, ...players);
@@ -175,25 +175,25 @@ function renderHeader() {
   bar.append(info, nav); wrap.append(bar);
   head.replaceChildren(top, wrap);
   const bottom = el('nav', null, 'bottom-nav'); bottom.setAttribute('aria-label', 'Accesos rápidos'); bottom.append(...links(BOTTOM));
+  window.addEventListener('hashchange', () => bottom.replaceChildren(...links(BOTTOM)));
   document.body.append(bottom);
   setTheme(document.documentElement.dataset.theme);
   window.addEventListener('n1-comparar', () => {
     const n = String(comparados().length);
     cmp.querySelector('b').textContent = n;
-    const c = bottom.querySelector('a[href$="comparar.html"]'); c.querySelector('b')?.remove(); if (n !== '0') c.append(el('b', n));
   });
   window.dispatchEvent(new CustomEvent('n1-comparar'));
 }
 
 // ---------- Modo Aficionado / Analista ----------
-export const modo = () => document.documentElement.dataset.modo || 'analista';
-function setModo(m) {
+export const modo = () => document.documentElement.dataset.modo || 'aficionado';
+export function setModo(m) {
   document.documentElement.dataset.modo = m;
   store.set('n1-modo', m);
   for (const b of document.querySelectorAll('.modo-switch button')) b.setAttribute('aria-pressed', String(b.dataset.m === m));
   window.dispatchEvent(new CustomEvent('n1-modo', { detail: m }));
 }
-document.documentElement.dataset.modo = store.get('n1-modo', 'analista');
+document.documentElement.dataset.modo = store.get('n1-modo', 'aficionado');
 // Pantalla de entrada (como elparcialbasket): solo la primera vez; la elección se guarda en el navegador.
 function renderModo() {
   if (store.get('n1-modo', null) != null) return;

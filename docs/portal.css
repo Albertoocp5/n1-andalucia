@@ -61,3 +61,12 @@ dialog .tip-pop{position:fixed}
 .game .st{font-weight:700}.game .st-fin{color:var(--ink)}.game .st-live{color:#c0392b}.game .st-prev{color:var(--green)}.game .moved{color:#b4452f;font-weight:650}
 .teamline.won span,.teamline.won b{font-weight:800}.teamline:not(.won) span{font-weight:500}
 .group-link{display:block;padding:.6rem 1rem;font-size:.85rem;font-weight:650;border-top:1px solid var(--rule);text-decoration:none}
+.h-sec{font-size:1.3rem;margin:0 0 .6rem}
+.puertas{margin:1.6rem 0}
+.puertas .tarjeta{min-height:88px}
+.puertas .tarjeta b{font-size:1.15rem}
+#ultimosLista{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.cronica{margin:.8rem 0}
+.acta-desplegable{margin:1rem 0}
+.acta-desplegable summary{min-height:44px;display:flex;align-items:center}
+.link-btn{min-height:44px}

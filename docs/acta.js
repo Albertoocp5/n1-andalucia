@@ -64,12 +64,14 @@ const suma = filas => {
  * Tablas del acta. opciones: { equipos: [local, visitante] (nombres ya legibles), jugador(nombreActa) → texto,
  * enlace(fila, lado) → href o null, enPista: [Set(dorsales), Set(dorsales)] }
  */
-export function pintarActa(acta, { equipos, jugador = x => x, enlace = () => null, enPista, terminado = true } = {}) {
+const PALABRA = { MIN: 'Minutos', PTS: 'Puntos', T3: 'Triples', REB: 'Rebotes', AST: 'Asistencias', FC: 'Faltas', VAL: 'Valoración' };
+
+export function pintarActa(acta, { equipos, jugador = x => x, enlace = () => null, enPista, terminado = true, simple = false } = {}) {
   const box = el('div', null, 'acta');
   const todos = acta.equipos.flat();
   const maximos = COLS.map(c => c[4] ? Math.max(...todos.map(c[4])) : null);
   const mvp = terminado ? mejorDelPartido(acta) : null; // el MVP solo con el partido terminado
-  if (acta.periodos?.length) {
+  if (!simple && acta.periodos?.length) { // en la vista simple los cuartos ya van arriba
     const t = el('table', null, 'acta-cuartos'), h = el('tr');
     h.append(el('th', ''), ...acta.periodos.map((_, i) => el('th', i < 4 ? i + 1 + '.º' : 'Pr' + (i > 4 ? i - 3 : ''))), el('th', 'Total'));
     t.append(h);
@@ -85,7 +87,7 @@ export function pintarActa(acta, { equipos, jugador = x => x, enlace = () => nul
     box.append(el('h3', equipos[lado]));
     const t = el('table', null, 'adv-table acta-tabla'), h = el('tr');
     h.append(el('th', '#'), el('th', 'Jugador', 'l'));
-    for (const [c, , ana, tip] of COLS) { const th = el('th', c, ana ? 'num solo-ana' : 'num'); th.dataset.tipText = tip; h.append(th); }
+    for (const [c, , ana, tip] of COLS) { const th = el('th', simple ? PALABRA[c] ?? c : c, ana ? 'num solo-ana' : 'num'); th.dataset.tipText = tip; h.append(th); }
     const thead = el('thead'); thead.append(h);
     const tb = el('tbody');
     const orden = [...filas].sort((a, b) => b.tit - a.tit || b.s - a.s || Number(a.d) - Number(b.d));

@@ -1,0 +1,77 @@
+/* Componentes base del rediseño (se carga después de tema.css) */
+.tarjeta{display:block;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-sm,10px);padding:.9rem 1rem;color:var(--ink);text-decoration:none}
+a.tarjeta:hover{border-color:var(--line)}
+.cifra{display:flex;flex-direction:column;font-size:2rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.cifra small{font-size:.78rem;font-weight:600;color:var(--mute)}
+.pestanas{display:flex;gap:.4rem;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding:.2rem 0}
+.pestanas>*{flex:none;scroll-snap-align:start;min-height:44px}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 .9rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-weight:600;font-size:.85rem;text-decoration:none}
+.chip[aria-pressed=true],.chip[aria-current=page]{background:var(--brand);border-color:var(--brand);color:#fff}
+.rejilla-tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.8rem}
+.rejilla-tarjetas .tarjeta b{display:block;margin-bottom:.2rem}
+.rejilla-tarjetas .tarjeta span{color:var(--mute);font-size:.88rem}
+.barra-inf{display:none}
+@media(max-width:720px){
+  .topnav,.head-btn.cmp-head,.mainnav{display:none}
+  .gsearch{order:5;flex-basis:100%;max-width:none}
+  .topbar{flex-wrap:wrap}
+  .head-btn.theme-btn,.modo-switch button{min-height:44px;min-width:44px}
+  body{padding-bottom:calc(4.2rem + env(safe-area-inset-bottom))}
+  .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:940;background:var(--surface);border-top:1px solid var(--line);padding:.25rem .25rem calc(.25rem + env(safe-area-inset-bottom))}
+  .bottom-nav a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;margin:0 .15rem}
+  .bottom-nav{justify-content:space-around}
+  .bottom-nav a{text-align:center;color:var(--mute);text-decoration:none;font-size:.75rem;font-weight:600;border-radius:8px}
+  .bottom-nav a[aria-current=page]{color:var(--ink);background:var(--hl-bg)}
+  .franja-instalar{bottom:calc(62px + env(safe-area-inset-bottom))}
+  .cmp-bar{bottom:calc(4.4rem + env(safe-area-inset-bottom))}
+  label select{width:100%;max-width:100%}
+}
+
+/* Tablas */
+.tabla-in{max-width:100%;overflow-x:auto}
+.tabla-in td:nth-child(1),.tabla-in th:nth-child(1),.tabla-in td:nth-child(2),.tabla-in th:nth-child(2){position:sticky;left:0;z-index:1;background:var(--surface)}
+.tabla-in td:nth-child(1),.tabla-in th:nth-child(1){min-width:2.4rem;width:2.4rem}
+.tabla-in td:nth-child(2),.tabla-in th:nth-child(2){left:2.4rem;white-space:nowrap}
+.tabla-in tr.fav td:nth-child(-n+2){background:var(--hl-bg)}
+.tabla-in th button{min-height:44px;background:none;border:0;color:inherit;font-weight:700;padding:0 .3rem;cursor:pointer}
+.tabla-in th[aria-sort=ascending] button::after{content:" ▲"}
+.tabla-in th[aria-sort=descending] button::after{content:" ▼"}
+#pestanas,#grupos,#escalas{margin-bottom:.4rem}
+#vista h2{margin:.8rem 0 .5rem}
+#escalas[hidden]{display:none}
+
+/* Ficha de jugador */
+html[data-modo=analista] .solo-afi{display:none}
+.aviso-muestra{margin:.6rem 0;border-color:var(--bad,#b4452f);font-weight:650}
+.pl-tabs{margin:.6rem 0}
+.pl-tabs button{padding:0 1rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:.88rem;cursor:pointer}
+.pl-tabs button[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.afi-cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:.8rem 0}
+.afi-cifras .tarjeta{text-align:center}.afi-cifras .cifra{align-items:center}
+.afi-ultimos{list-style:none;margin:.5rem 0;padding:0;display:grid;gap:.4rem}
+.afi-ultimos li{display:flex;justify-content:space-between;gap:.5rem}
+.btn-analisis{min-height:44px;padding:0 1.2rem;margin:.8rem 0;border:0;border-radius:999px;background:var(--brand);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.adv-card .nota{font-size:.82rem;color:var(--mute)}
+.aviso-muestra[hidden]{display:none}
+
+/* Equipo */
+.chip-n{display:inline;color:var(--brand);font-weight:700}
+.rejilla-tarjetas .tarjeta b .chip-n{display:inline;font-size:.88rem}
+#tmBody[hidden]{display:none}
+.afi-cifras a.tarjeta b{display:block;margin-bottom:.3rem}
+/* Comparar en móvil: una métrica por fila, una columna por elemento */
+@media(max-width:720px){
+  .cmp-table,.cmp-table thead,.cmp-table tbody{display:block}
+  .cmp-table tr{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}
+  .cmp-table td:first-child,.cmp-table tr.cmp-sec td{grid-column:1/-1;min-width:0;white-space:normal}
+  .cmp-table thead th:first-child{display:none}
+  .cmp-table td.num,.cmp-table th.num{text-align:center;min-width:0}
+  .cmp-table th .who{justify-items:center}
+  .cmp-table th>.avatar,.cmp-table th>.escudo{margin:0 auto}
+  .cmp-table .cmp-btn{min-height:44px;min-width:44px}
+}
+.proj-bars{overflow-x:auto;max-width:100%}
+.pl-head .cmp-btn,.pl-head select,.pl-head>div a{min-height:44px;display:inline-flex;align-items:center}
+.pl-head h1 button{min-height:44px}
+.etq-av{display:inline-block;margin-left:.3rem;padding:0 .4rem;border:1px solid var(--line);border-radius:99px;font-size:.7rem;font-weight:600;color:var(--mute);vertical-align:middle}
+.adv-cards>.adv-note{grid-column:1/-1}
