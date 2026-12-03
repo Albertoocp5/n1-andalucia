@@ -54,8 +54,8 @@ test('comoGanarle: contenido', () => {
   assert.deepEqual(comoGanarle(null, grupo, []), []);
   const e = { ...eq('Yo', 4, [base, { ...base, local: false, net: 9 }]), rival: { efg: 58, tov: 15, orb: 33 } };
   assert.deepEqual(comoGanarle(e, [...grupo, e], gente), [
-    'Concede un tiro efectivo del 58,0 %, por encima de la media del grupo (55,0 %): ataca con tiros abiertos.',
-    'Concede un 33,0 % de rebote ofensivo, más que la media del grupo (30,0 %): insiste en la segunda oportunidad.',
+    'Concede un tiro efectivo del 58,0 %, por encima de la media del grupo (55,3 %): ataca con tiros abiertos.',
+    'Concede un 33,0 % de rebote ofensivo, más que la media del grupo (30,3 %): insiste en la segunda oportunidad.',
     'Su diferencia neta es 5,0 en casa y 9,0 fuera: es más vulnerable en su pista.',
     'PEREZ, X anota el 80 % de sus puntos: limítalo a él.',
   ]);
