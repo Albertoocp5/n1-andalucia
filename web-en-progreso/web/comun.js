@@ -289,7 +289,7 @@ function renderModo() {
   }
   // Tercer paso: estilo visual (opcional; «Más tarde» deja el de por defecto y no guarda nada)
   function pasoEstilo() {
-    const antes = localStorage.getItem('n1-estilo'), previo = getEstilo();
+    const antes = store.get('n1-estilo', null), previo = getEstilo();
     const h = el('h1', 'Elige tu estilo'); h.id = 'entradaTitulo';
     let cambiado = false;
     const grupo = selectorEstilo(() => { cambiado = true; });
