@@ -112,6 +112,62 @@ def team_view(t, o, minutes):
         "t3r": r1(div(100 * t["tpa"], t["fga"])),
     }
 
+TECH = ("TECNICA", "TBANQUILLO", "TDESCALIFICANTE", "FLAGRANTE", "DISRUPTIVA")
+
+
+def attribute_possessions(events, ids):
+    """Puntos por equipo en posesiones que nacen de una pérdida/robo rival ("pxp") o de un rebote ofensivo ("sop").
+
+    Devuelve {"pxp": [pf0, pf1], "sop": [pf0, pf1]}. Si el estado es ambiguo (inicio de periodo, tiros libres de
+    técnicas, equipo desconocido) no se atribuye nada.  shortcut: los tiros libres no marcan fin de posesión;
+    la posesión cambia con la siguiente acción del otro equipo.
+    """
+    out = {"pxp": [0, 0], "sop": [0, 0]}
+    poss, origin, and1, tech = None, set(), None, False
+    for a in events:
+        kind = a["accion_tipo"]
+        if kind in ("FINAL-PERIODO", "INICIO-PERIODO", "INICIO-PARTIDO", "FINAL-PARTIDO"):
+            poss, origin, and1, tech = None, set(), None, False
+            continue
+        if kind.startswith(TECH):
+            tech = True
+            continue
+        s = ids.index(a["equipo_id"]) if a["equipo_id"] in ids else -1
+        if s < 0:
+            continue
+        if kind in FTS:
+            if tech:
+                continue
+            if and1 and and1[0] == s:
+                src = and1[1]
+            else:
+                if poss != s:
+                    poss, origin = s, set()
+                src = origin
+            for o in src:
+                out[o][s] += FTS[kind]
+            continue
+        tech = False
+        and1 = None
+        if kind in SHOTS:
+            if poss != s:
+                poss, origin = s, set()
+            if SHOTS[kind][1]:
+                for o in origin:
+                    out[o][s] += SHOTS[kind][0]
+                and1 = (s, set(origin))
+                poss, origin = 1 - s, set()
+        elif kind == "REBOTE-OFENSIVO":
+            origin = origin | {"sop"} if poss == s else set()
+            poss = s
+        elif kind == "REBOTE-DEFENSIVO":
+            poss, origin = s, set()
+        elif kind == "PERDIDA":
+            poss, origin = 1 - s, {"pxp"}
+        elif kind == "RECUPERACION" and not (poss == s and "pxp" in origin):
+            poss, origin = s, {"pxp"}
+    return out
+
 
 class Game:
     """Recorre el jugada a jugada de un partido manteniendo quién está en pista."""
@@ -247,7 +303,7 @@ class Game:
                 max_lead[1] = max(max_lead[1], -diff)
         if cur and cur["pts"] >= 8:
             runs.append(cur)
-        return dict(players=players, stints=stints, team=team, quarters=quarters, timeline=timeline,
+        return dict(poss=attribute_possessions(self.events, self.ids), players=players, stints=stints, team=team, quarters=quarters, timeline=timeline,
                     runs=runs, clutch=clutch, clutch_team=clutch_team, anomalies=anomalies, score=score,
                     minutes=last_t / 60, lead_changes=lead_changes, ties=ties, max_lead=max_lead)
 
@@ -303,6 +359,7 @@ def main():
     lzones = defaultdict(lambda: [0, 0])  # liga
     shots = defaultdict(list)  # equipo -> [[metros hacia campo ×10, metros banda ×10, valor, anotado, jugador, partido]]
     shot_players = {}
+    rounds = defaultdict(lambda: {"jug": None, "eq": None})  # (jornada, grupo)
     for path in sorted((args.captura / "partidos").glob("*.json")):
         data = json.loads(path.read_text())
         fx = data["fixture"]
@@ -377,8 +434,19 @@ def main():
                     acc["clutch_fga"] += cp["fga"]
                     acc["clutch_fgm"] += cp["fgm"]
                     acc["clutch_tov"] += cp["tov"]
+        rd = rounds[(fx.get("NumeroJornada"), fx["group"])] if fx.get("NumeroJornada") else None
+        if rd:
+            for gp in game_players:
+                if gp["min"] >= 10 and gp["val"] is not None and (not rd["jug"] or (gp["val"], gp["pts"]) > (rd["jug"]["val"], rd["jug"]["pts"])):
+                    rd["jug"] = {"id": gp["id"], "nombre": gp["nombre"], "equipo": names[gp["lado"]], "val": gp["val"], "pts": gp["pts"]}
+            for s in (0, 1):
+                if not rd["eq"] or (final[s] - final[1 - s]) > rd["eq"]["dif"]:
+                    rd["eq"] = {"nombre": names[s], "dif": final[s] - final[1 - s]}
         # --- equipos ---
         views = [team_view(res["team"][s], res["team"][1 - s], minutes) for s in (0, 1)]
+        for s in (0, 1):
+            for k in ("pxp", "sop"):
+                views[s][k] = {"pf": res["poss"][k][s], "pc": res["poss"][k][1 - s]}
         for s in (0, 1):
             st = season_team[names[s]]
             st["grupo"] = fx["group"]
@@ -394,6 +462,9 @@ def main():
             st["lead_c"] = max(st.get("lead_c", 0), res["max_lead"][1 - s])
             worst = min((t[1 + s] - t[2 - s] for t in res["timeline"]), default=0)
             st["remontadas"] = st.get("remontadas", 0) + (final[s] > final[1 - s] and worst <= -10)
+            for k in ("pxp", "sop"):
+                st[k + "_f"] = st.get(k + "_f", 0) + res["poss"][k][s]
+                st[k + "_c"] = st.get(k + "_c", 0) + res["poss"][k][1 - s]
             for k, v in res["team"][s].items():
                 st["t"][k] += v
             for k, v in res["team"][1 - s].items():
@@ -471,6 +542,8 @@ def main():
                                       for per in range(1, 6) if (name, per) in cuartos],
                           "banquillo": {"pts": banco[name][0], "min": r1(banco[name][1])},
                           "origen": origen(st["t"]),
+            "pxp": {"pf": st["pxp_f"], "pc": st["pxp_c"]}, "sop": {"pf": st["sop_f"], "pc": st["sop_c"]},
+            "forma5": [p["net"] for p in sorted(st["partidos"], key=lambda p: p["fecha"][6:] + p["fecha"][3:5] + p["fecha"][:2])[-5:]],
                           "parciales": {"mayorFavor": int(st["run_f"]), "mayorContra": int(st["run_c"]),
                                         "ventajaMax": int(st["lead_f"]), "desventajaMax": int(st["lead_c"]),
                                         "remontadas": int(st["remontadas"])},
@@ -540,7 +613,9 @@ def main():
         zones_out["jugadores"][pid][zone] = {"int": att, "anot": made}
     shots_doc = {"jugadores": [pid for pid, _ in sorted(shot_players.items(), key=lambda kv: kv[1])], "equipos": shots}
     out = {"fuente": "Afición FAB", "checks": dict(checks), "equipos": teams_out, "jugadores": players_out,
-           "quintetos": lineups_out, "zonas": zones_out, "partidos": games_out}
+           "quintetos": lineups_out,
+           "jornadas": [{"jornada": j, "grupo": g, "jugador": r["jug"], "equipo": r["eq"]} for (j, g), r in sorted(rounds.items(), key=lambda kv: (kv[0][0], kv[0][1]))],
+           "zonas": zones_out, "partidos": games_out}
     args.salida.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     print("Validación:", dict(checks))
     if args.publicar:
