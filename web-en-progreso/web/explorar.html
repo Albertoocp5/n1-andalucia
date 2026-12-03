@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101A3A"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icono-192.png"><title>Explorar · N1 Andalucía</title><link rel="stylesheet" href="/portal.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="/avanzada.css"><link rel="stylesheet" href="/tema.css"><script type="module" src="/comun.js"></script><link rel="stylesheet" href="/ui.css"></head>
+<body>
+<header class="masthead"></header>
+<main class="frame">
+<section class="page-head"><div><small class="kicker">N1 MASCULINA</small><h1>Explorar</h1></div></section>
+<div class="rejilla-tarjetas">
+<a class="tarjeta" href="/clasificacion.html"><b>Clasificación</b><span>Tabla de cada grupo.</span></a>
+<a class="tarjeta" href="/avanzada.html?tab=tiro"><b>Mapas de tiro</b><span>Dónde tira y acierta cada equipo y jugador.</span></a>
+<a class="tarjeta" href="/avanzada.html?tab=simulador"><b>Simulador <small class="etq-av">Avanzado</small></b><span>Proyecta cómo puede acabar la clasificación.</span></a>
+<a class="tarjeta" href="/liga.html#mapa"><b>Mapa de jugadores <small class="etq-av">Avanzado</small></b><span>Cuánto tira y cuánto acierta cada jugador.</span></a>
+<a class="tarjeta" href="/liga.html#archivo"><b>Historial de pronósticos <small class="etq-av">Avanzado</small></b><span>Los pronósticos publicados y cuánto acertaron.</span></a>
+<a class="tarjeta" href="/avanzada.html?tab=glosario"><b>Glosario</b><span>Qué significa cada métrica.</span></a>
+<a class="tarjeta" href="/comparar.html"><b>Comparar <span class="chip-n" id="cmpN"></span></b><span>Pon jugadores o equipos frente a frente.</span></a>
+<a class="tarjeta" href="/avanzada.html?tab=jugadores"><b>Todos los jugadores</b><span>Listado completo con filtros y estadísticas.</span></a>
+<a class="tarjeta" href="/avanzada.html?tab=equipos"><b>Todos los equipos <small class="etq-av">Avanzado</small></b><span>Ratings y cuatro factores de cada club.</span></a>
+<a class="tarjeta" href="/clasificacion.html?tab=lideres"><b>Líderes</b><span>Los mejores de cada estadística.</span></a>
+</div>
+</main>
+<footer><div class="frame">Primera Nacional masculina de Andalucía · 2026/27</div></footer>
+<script type="module">import { comparados } from '/comun.js'; const n = () => { const k = comparados().length; document.getElementById('cmpN').textContent = k ? '· ' + k + (k === 1 ? ' elegido' : ' elegidos') : ''; }; n(); addEventListener('n1-comparar', n);</script>
+</body></html>
