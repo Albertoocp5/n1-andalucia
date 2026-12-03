@@ -75,7 +75,7 @@ button[aria-pressed=true],button[type=submit]:first-of-type{background:var(--acc
 .masthead .frame.league-wrap{padding-bottom:.1rem}
 /* barra inferior en móvil */
 .bottom-nav{display:none}
-@media(max-width:900px){
+@media(max-width:899px){
   .topnav,.head-btn.cmp-head{display:none}
   .gsearch{max-width:none}
 }

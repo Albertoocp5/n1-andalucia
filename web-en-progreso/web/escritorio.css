@@ -7,8 +7,10 @@
 .topnav a:focus-visible,.brand:focus-visible,.head-btn:focus-visible,.modo-switch button:focus-visible{outline:3px solid var(--hd-text,#fff);outline-offset:2px}
 .gsearch{flex:1 1 180px;max-width:440px;min-width:140px}
 .modo-switch{flex:none}
-@media(max-width:1499px){.head-btn.cmp-head{display:none}}
+.head-btn.cmp-head{display:none}/* no cabe junto al resto en 1200 px; «Comparar» está en el menú */
 @media(max-width:1399px){.brand .tag{display:none}}
+/* 900-1199 px: cabecera compacta para que quepa en una sola fila */
+@media(max-width:1199px){.topbar{gap:.4rem}.brand>span:nth-child(2){display:none}.topnav a{padding:.45rem .45rem}.gsearch{min-width:90px}.modo-switch button{padding:.35rem .6rem}.head-btn.est-btn,.head-btn.theme-btn{padding:.4rem .5rem}}
 body{padding-bottom:0}
 main.frame{padding-top:.4rem}
 
