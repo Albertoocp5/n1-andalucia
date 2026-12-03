@@ -12,6 +12,7 @@ const card = (title, big, sub, key) => {
   return c;
 };
 const record = r => r.pj ? `${r.v} de ${r.pj}` : '—';
+const wins = r => r.pj ? record(r) + ' victorias' : 'Sin datos';
 
 /** Pestaña Scouting del equipo. Solo escribe con textContent. */
 export function renderScouting(root, team, adv) {
@@ -27,14 +28,14 @@ export function renderScouting(root, team, adv) {
   const grupo = adv.equipos.filter(t => t.grupo === team.grupo);
   const rit = puesto(grupo.map(t => t.ritmo), team.ritmo, true);
   const cards = [
-    card('En casa', record(casa) + ' victorias', `Diferencia neta ${signed(casa.net)} por 100 posesiones`, 'Net'),
-    card('Fuera', record(fuera) + ' victorias', `Diferencia neta ${signed(fuera.net)} por 100 posesiones`, 'Net'),
+    card('En casa', wins(casa), `Diferencia neta ${signed(casa.net)} por 100 posesiones`, 'Net'),
+    card('Fuera', wins(fuera), `Diferencia neta ${signed(fuera.net)} por 100 posesiones`, 'Net'),
     card('Arranque', signed(dif(cuarto(1))), 'puntos de diferencia por partido en el primer cuarto'),
     card('Cierre', signed(dif(cuarto(4))), 'puntos de diferencia por partido en el cuarto cuarto'),
     card('Peso del banquillo', team.banquillo ? pct(team.banquillo.pts, team.pts) : '—', team.banquillo ? `de sus puntos; juega el ${pct(team.banquillo.min, minTotal)} de los minutos` : 'Sin datos de banquillo'),
     card('Máximo anotador', dep ? dep.pct + ' %' : '—', dep ? `de los puntos del equipo son de ${pn(dep.nombre)}` : 'Sin datos de anotación'),
-    card('Contra los 3 mejores', record(nivel.top3) + ' victorias', nivel.top3.pj ? 'frente a los 3 mejores equipos de su grupo' : 'Aún no ha jugado contra ellos'),
-    card('Contra los 3 últimos', record(nivel.ultimos3) + ' victorias', nivel.ultimos3.pj ? 'frente a los 3 últimos de su grupo' : 'Aún no ha jugado contra ellos'),
+    card('Contra los 3 mejores', wins(nivel.top3), nivel.top3.pj ? 'frente a los 3 mejores equipos de su grupo' : 'Aún no ha jugado contra ellos'),
+    card('Contra los 3 últimos', wins(nivel.ultimos3), nivel.ultimos3.pj ? 'frente a los 3 últimos de su grupo' : 'Aún no ha jugado contra ellos'),
     card('Ritmo', fmtNum(team.ritmo), rit ? `posesiones por 40 min · ${rit.pos}.º de ${rit.n} en su grupo` : 'posesiones por 40 min', 'Ritmo'),
   ];
   const grid = el('div', null, 'adv-cards'); grid.append(...cards);

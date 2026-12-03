@@ -270,9 +270,9 @@ function pestanas() {
     for (const b of bar.children) { const on = b.dataset.t === id; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; $('#tab-' + b.dataset.t).hidden = !on; }
   };
   bar.replaceChildren(...tabs.map(([id, t]) => {
-    const b = el('button', t); b.type = 'button'; b.role = 'tab'; b.dataset.t = id; b.id = 'pt-' + id; b.setAttribute('aria-controls', 'tab-' + id);
+    const b = el('button', t); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.t = id; b.id = 'pt-' + id; b.setAttribute('aria-controls', 'tab-' + id);
     b.onclick = () => sel(id);
-    $('#tab-' + id).setAttribute('aria-labelledby', 'pt-' + id);
+    $('#tab-' + id).setAttribute('aria-labelledby', 'pt-' + id); $('#tab-' + id).tabIndex = 0;
     return b;
   }));
   bar.onkeydown = e => {

@@ -198,7 +198,7 @@ function vistaAficionado(root,g,inicial){
     const mvp=!datos.vivo&&terminado?mejorDelPartido(datos.acta):null;
     if(mvp){const p=make('p',null,'acta-mvp'),f=mvp.f;p.append(make('b','★ Mejor del partido: '),pn(f.n)+' ('+eq([g.home,g.away][mvp.lado])+') · '+fmtNum(f.pts,0)+' puntos, '+fmtNum(f.ro+f.rd,0)+' rebotes y '+fmtNum(f.ast,0)+' asistencias');mejor.append(p)}
     const pista=datos.enPista?.some(l=>l.length)?datos.enPista:null;
-    acta.replaceChildren(make('summary','Acta del partido'),pintarActa(datos.acta,opcionesActa(g)(pista?pista.map(l=>new Set(l.map(j=>String(j.dorsal)))):null,!datos.vivo&&terminado)));
+    acta.replaceChildren(make('summary','Acta del partido'),pintarActa(datos.acta,{...opcionesActa(g)(pista?pista.map(l=>new Set(l.map(j=>String(j.dorsal)))):null,!datos.vivo&&terminado),simple:true}));
   }
   pintar();
   return pintar;
