@@ -2,7 +2,7 @@ import { drawCourt, zoneTable, fromRow } from '/tiros.js';
 import { simulate } from '/simulador.js';
 import { jugador as pn, equipo as eq, botonComparar, tipped, puesto, tierPuesto, escudo, botonSeguir, setModo } from '/comun.js';
 import { renderScouting } from '/equipo-scouting.js';
-import { fraseForma } from '/frases.js';
+import { fraseForma, fraseRacha } from '/frases.js';
 import { standings, formaNode } from '/clasif.js';
 
 const TAB_SCOUTING = 'Scouting'; // nombre visible de la pestaña (un solo sitio)
@@ -149,7 +149,7 @@ zoneTable($('#tmZones'), adv.zonas.equipos[team.equipo] || {}, adv.zonas.liga);
 {
   const root = $('#tmAfi');
   const cifra = (t, v) => { const c = el('div', null, 'tarjeta'), f = el('span', v, 'cifra'); f.append(el('small', t)); c.append(f); return c; };
-  const racha = !fila || !fila.pj ? '—' : (n => `${n} ${fila.racha[0] === 'G' ? (n === 1 ? 'victoria' : 'victorias') : (n === 1 ? 'derrota' : 'derrotas')}`)(fila.racha.slice(1));
+  const racha = !fila || !fila.pj ? '—' : fraseRacha(fila.racha);
   const cifras = el('div', null, 'afi-cifras');
   cifras.append(cifra('Puesto en su grupo', fila ? fila.pos + '.º' : '—'), cifra('Victorias y derrotas', pj ? `${team.v ?? 0}-${pj - (team.v ?? 0)}` : '—'), cifra('Racha', racha));
   root.append(cifras);

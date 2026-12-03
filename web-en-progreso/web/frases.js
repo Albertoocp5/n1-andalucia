@@ -16,3 +16,10 @@ export function fraseForma(ult) {
 
 /** Valor por 40 minutos; null si no hay minutos o el dato falta (evita dividir por cero). */
 export const por40 = (v, min) => (v == null || !Number.isFinite(v) || !min ? null : 40 * v / min);
+
+/** «G3» → «3 victorias»; «P1» → «1 derrota»; dato inválido → «—». */
+export function fraseRacha(r) {
+  const n = Number(String(r ?? '').slice(1));
+  if (!Number.isInteger(n) || n < 1 || (r[0] !== 'G' && r[0] !== 'P')) return '—';
+  return `${n} ${r[0] === 'G' ? (n === 1 ? 'victoria' : 'victorias') : (n === 1 ? 'derrota' : 'derrotas')}`;
+}
