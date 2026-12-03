@@ -2,6 +2,7 @@
 // comparador, nombres legibles y puestos («3.º de 142»).
 import { term } from '/glosario.js';
 import { coincide } from '/texto.js';
+import { setEstilo } from '/estilo.js';
 
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 const store = {
@@ -125,9 +126,9 @@ function links(list) {
     return a;
   });
 }
-// Tema claro / oscuro
-const setTheme = t => { document.documentElement.dataset.theme = t; store.set('n1-tema', t); const b = document.querySelector('.theme-btn'); if (b) { b.textContent = t === 'dark' ? '☀' : '☾'; b.setAttribute('aria-label', t === 'dark' ? 'Modo claro' : 'Modo oscuro'); } };
-document.documentElement.dataset.theme = store.get('n1-tema', 'light');
+// Interruptor claro / oscuro = estilos «clasico» / «oscuro» (la fuente de verdad es el estilo; data-theme lo pone estilo.js)
+const pintaTema = () => { const osc = document.documentElement.dataset.theme === 'dark', b = document.querySelector('.theme-btn'); if (b) { b.textContent = osc ? '☀' : '☾'; b.setAttribute('aria-label', osc ? 'Modo claro' : 'Modo oscuro'); } };
+window.addEventListener('n1-estilo', pintaTema);
 // Buscador global (jugadores y equipos)
 let searchData = null;
 function globalSearch() {
@@ -166,7 +167,7 @@ function renderHeader() {
     box.append(b);
   }
   const cmp = el('a', null, 'head-btn cmp-head'); cmp.href = '/comparar.html'; cmp.append(document.createTextNode('⇄ Comparador '), el('b', String(comparados().length)));
-  const theme = el('button', null, 'head-btn theme-btn'); theme.type = 'button'; theme.onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  const theme = el('button', null, 'head-btn theme-btn'); theme.type = 'button'; theme.onclick = () => setEstilo(document.documentElement.dataset.theme === 'dark' ? 'clasico' : 'oscuro');
   top.append(brand, tnav, globalSearch(), box, cmp, theme);
   const wrap = el('div', null, 'frame league-wrap'), bar = el('div', null, 'league-bar');
   const info = el('div', null, 'lb-top');
@@ -177,7 +178,7 @@ function renderHeader() {
   const bottom = el('nav', null, 'bottom-nav'); bottom.setAttribute('aria-label', 'Accesos rápidos'); bottom.append(...links(BOTTOM));
   window.addEventListener('hashchange', () => bottom.replaceChildren(...links(BOTTOM)));
   document.body.append(bottom);
-  setTheme(document.documentElement.dataset.theme);
+  pintaTema();
   window.addEventListener('n1-comparar', () => {
     const n = String(comparados().length);
     cmp.querySelector('b').textContent = n;

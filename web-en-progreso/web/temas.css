@@ -1,0 +1,43 @@
+/* Estilos elegibles (data-estilo en <html>). «clasico» = :root de tema.css y «oscuro» = html[data-theme=dark] de tema.css.
+   «mi-equipo» no define colores aquí: estilo.js pone el acento del escudo como estilo en línea.
+   Solo cambian colores, radio de esquinas y tipografía del sistema; nunca el contenido. */
+html[data-estilo=parquet]{
+  --bg:#F3E7D3;--surface:#FFFAF0;--surface-2:#F7EBD6;--line:#CDB28B;--line-2:#E6D5B8;--ctl:#8A6A3C;
+  --ink:#2B1B0E;--ink-2:#4A3520;--mute:#6B4F33;--th:#4A3520;--title:#2B1B0E;
+  --brand:#3B2412;--brand-ink:#FFF3E0;--brand-2:#F2C48A;--brand-line:#6B4A2A;--brand-hi:#52331A;
+  --accent:#B34A0B;--accent-ink:#FFFFFF;--accent-text:#A3410A;--accent-hd:#E8651A;
+  --good:#1F6B3A;--bad:#8A4B00;--good-bg:#E3EFDF;--bad-bg:#F4E2C4;--warn:#A3281B;
+  --hl-bg:#F1DFC0;--hl-bar:#B34A0B;
+  --seq-1:#F6E7CF;--seq-2:#EBC995;--seq-3:#DB9A55;--seq-4:#C06A24;--seq-5:#8A4310;
+  --r:10px;--r-sm:6px;--font:"Avenir Next","Trebuchet MS",system-ui,sans-serif;
+}
+html[data-estilo=neon]{
+  --bg:#05080A;--surface:#0C1317;--surface-2:#121C22;--line:#1F3A3F;--line-2:#162A2E;--ctl:#3E7F86;
+  --ink:#E8FFFB;--ink-2:#BFE5DE;--mute:#8FB8B2;--th:#A5CCC6;--title:#FFFFFF;
+  --brand:#0B2E31;--brand-ink:#E8FFFB;--brand-2:#5DF0D8;--brand-line:#1F6A6B;--brand-hi:#134246;
+  --accent:#19E6C1;--accent-ink:#031210;--accent-text:#2DE2C8;--accent-hd:#19E6C1;
+  --good:#3DE8A0;--bad:#FFB347;--good-bg:#0B2A22;--bad-bg:#33250B;--warn:#FF7A7A;
+  --hl-bg:#0F2A2E;--hl-bar:#19E6C1;--c0:#5CC8FF;--c1:#FF6FA8;--c2:#F4E04D;--c3:#B89CFF;
+  --seq-1:#0E2A2C;--seq-2:#115A57;--seq-3:#139C8A;--seq-4:#19D1B1;--seq-5:#8FFFEA;
+  --r:4px;--r-sm:3px;--font:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+html[data-estilo=verde]{
+  --bg:#E8F1EA;--surface:#FFFFFF;--surface-2:#F1F7F2;--line:#B9CDBE;--line-2:#D6E4D9;--ctl:#5F8A6B;
+  --ink:#0F2A1A;--ink-2:#2D4A39;--mute:#46624F;--th:#2D4A39;--title:#0B2415;
+  --brand:#0B5D2A;--brand-ink:#FFFFFF;--brand-2:#CDEFD6;--brand-line:#2E8A52;--brand-hi:#0F7A37;
+  --accent:#0B6B2F;--accent-ink:#FFFFFF;--accent-text:#0B6B2F;--accent-hd:#7FDB9A;
+  --good:#0B6B2F;--bad:#8A5A00;--good-bg:#DDF0E1;--bad-bg:#F4EBD3;--warn:#A3281B;
+  --hl-bg:#D9ECDD;--hl-bar:#1B8A43;
+  --seq-1:#E0F0E4;--seq-2:#B2D9BC;--seq-3:#6DB584;--seq-4:#2E8A52;--seq-5:#0B5D2A;
+  --r:16px;--r-sm:10px;
+}
+html[data-estilo=minimal]{
+  --bg:#FFFFFF;--surface:#FFFFFF;--surface-2:#F5F5F5;--line:#BDBDBD;--line-2:#E3E3E3;--ctl:#767676;
+  --ink:#111111;--ink-2:#333333;--mute:#595959;--th:#333333;--title:#000000;
+  --brand:#111111;--brand-ink:#FFFFFF;--brand-2:#D4D4D4;--brand-line:#444444;--brand-hi:#2A2A2A;
+  --accent:#111111;--accent-ink:#FFFFFF;--accent-text:#111111;--accent-hd:#E5484D;
+  --good:#1B6E3C;--bad:#8A4B00;--good-bg:#E6F2EA;--bad-bg:#F5EBD8;--warn:#B3261E;
+  --hl-bg:#EDEDED;--hl-bar:#111111;
+  --seq-1:#EEEEEE;--seq-2:#CFCFCF;--seq-3:#9A9A9A;--seq-4:#5C5C5C;--seq-5:#222222;
+  --r:2px;--r-sm:2px;--font:-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
