@@ -3,7 +3,9 @@ import { jugador as pn, equipo as eq, puesto, muestra, tierPuesto, botonComparar
 import { fmtNum, frasePuesto, fraseForma, por40 } from '/frases.js';
 import { renderScouting } from '/jugador-scouting.js';
 
+const TAB_SCOUTING = 'Scouting'; // nombre visible de la pestaña (un solo sitio)
 const $ = s => document.querySelector(s);
+$('#tabScoutingH').textContent = TAB_SCOUTING;
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 const fmt = fmtNum;
 const signed = (v, d = 1) => v == null || !Number.isFinite(v) ? '—' : (v > 0 ? '+' : '') + fmt(v, d);
@@ -262,7 +264,7 @@ function vistaAficionado(games) {
 }
 
 function pestanas() {
-  const tabs = [['resumen', 'Resumen'], ['tiro', 'Tiro'], ['impacto', 'Impacto'], ['partidos', 'Partidos'], ['parecidos', 'Parecidos'], ['scouting', 'Scouting']];
+  const tabs = [['resumen', 'Resumen'], ['tiro', 'Tiro'], ['impacto', 'Impacto'], ['partidos', 'Partidos'], ['parecidos', 'Parecidos'], ['scouting', TAB_SCOUTING]];
   const bar = $('#plTabs');
   const sel = id => {
     for (const b of bar.children) { const on = b.dataset.t === id; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; $('#tab-' + b.dataset.t).hidden = !on; }

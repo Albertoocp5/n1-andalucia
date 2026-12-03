@@ -53,3 +53,23 @@ html[data-modo=analista] .solo-afi{display:none}
 .btn-analisis{min-height:44px;padding:0 1.2rem;margin:.8rem 0;border:0;border-radius:999px;background:var(--brand);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .adv-card .nota{font-size:.82rem;color:var(--mute)}
 .aviso-muestra[hidden]{display:none}
+
+/* Equipo */
+.chip-n{display:inline;color:var(--brand);font-weight:700}
+.rejilla-tarjetas .tarjeta b .chip-n{display:inline;font-size:.88rem}
+#tmBody[hidden]{display:none}
+.afi-cifras a.tarjeta b{display:block;margin-bottom:.3rem}
+/* Comparar en móvil: una métrica por fila, una columna por elemento */
+@media(max-width:720px){
+  .cmp-table,.cmp-table thead,.cmp-table tbody{display:block}
+  .cmp-table tr{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}
+  .cmp-table td:first-child,.cmp-table tr.cmp-sec td{grid-column:1/-1;min-width:0;white-space:normal}
+  .cmp-table thead th:first-child{display:none}
+  .cmp-table td.num,.cmp-table th.num{text-align:center;min-width:0}
+  .cmp-table th .who{justify-items:center}
+  .cmp-table th>.avatar,.cmp-table th>.escudo{margin:0 auto}
+  .cmp-table .cmp-btn{min-height:44px;min-width:44px}
+}
+.proj-bars{overflow-x:auto;max-width:100%}
+.pl-head .cmp-btn,.pl-head select,.pl-head>div a{min-height:44px;display:inline-flex;align-items:center}
+.pl-head h1 button{min-height:44px}

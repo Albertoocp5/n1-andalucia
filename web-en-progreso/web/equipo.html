@@ -6,14 +6,22 @@
 <main class="frame">
 <section class="pl-head"><div><small class="kicker" id="tmKicker">FICHA DE EQUIPO</small><h1 id="tmName">Cargando…</h1><p class="adv-meta" id="tmMeta"></p></div>
 <label class="pl-search">Otro equipo<select id="tmPick"></select></label></section>
-<div class="adv-cards" id="tmCards"></div>
-<section class="pl-section solo-ana"><h2>Cuatro factores</h2><p class="adv-note">Comparados con la media de su grupo. En ataque, más es mejor salvo las pérdidas; en defensa se muestra lo que concede al rival.</p><div class="table-wrap" id="tmFactors"></div></section>
-<section class="pl-section solo-ana"><h2>Proyección</h2><p class="adv-note" id="tmProjNote"></p><div class="proj-bars" id="tmProj"></div></section>
+<div id="tmAviso" class="tarjeta aviso-muestra" role="note" hidden>Aún no hay partidos</div>
+<div id="tmBody">
+<section id="tmAfi" class="solo-afi"></section>
+<div id="tmAna" class="solo-ana">
+<div class="pestanas pl-tabs" role="tablist" aria-label="Análisis del equipo" id="tmTabs"></div>
+<div id="tab-resumen" role="tabpanel"><div class="adv-cards" id="tmCards"></div>
+<section class="pl-section"><h2>Cuatro factores</h2><p class="adv-note">Comparados con la media de su grupo. En ataque, más es mejor salvo las pérdidas; en defensa se muestra lo que concede al rival.</p><div class="table-wrap" id="tmFactors"></div></section>
+<section class="pl-section"><h2>Proyección</h2><p class="adv-note" id="tmProjNote"></p><div class="proj-bars" id="tmProj"></div></section>
 <section class="pl-section"><h2>Próximos partidos</h2><div class="table-wrap" id="tmNext"></div></section>
-<section class="pl-section"><h2>Partidos jugados</h2><div class="table-wrap" id="tmGames"></div></section>
-<section class="pl-section"><h2>Plantilla</h2><div class="table-wrap" id="tmRoster"></div></section>
-<section class="pl-section solo-ana"><h2>Quintetos más usados</h2><div class="table-wrap" id="tmLineups"></div></section>
-<section class="pl-section"><h2>Mapa de tiro</h2><div class="adv-split"><div id="tmCourt"></div><div class="shot-side"><div id="tmZones"></div></div></div></section>
+<section class="pl-section"><h2>Partidos jugados</h2><div class="table-wrap" id="tmGames"></div></section></div>
+<div id="tab-plantilla" role="tabpanel" hidden><section class="pl-section"><h2>Plantilla</h2><div class="table-wrap" id="tmRoster"></div></section>
+<section class="pl-section"><h2>Mapa de tiro</h2><div class="adv-split"><div id="tmCourt"></div><div class="shot-side"><div id="tmZones"></div></div></div></section></div>
+<div id="tab-quintetos" role="tabpanel" hidden><section class="pl-section"><h2>Quintetos más usados</h2><div class="table-wrap" id="tmLineups"></div></section></div>
+<div id="tab-scouting" role="tabpanel" hidden><section class="pl-section"><h2 id="tabScoutingH">Scouting</h2><div id="tmScouting"></div></section></div>
+</div>
+</div>
 </main>
 <footer><div class="frame">Datos: Afición FAB · cálculo propio con actas y jugada a jugada · <a href="/avanzada.html?tab=glosario">Glosario</a></div></footer>
 </body></html>

@@ -107,7 +107,7 @@ function render() {
       body.append(tr);
     }
   }
-  t.append(thead, body); wrap.append(t);
+  t.style.setProperty('--n', ents.length); t.append(thead, body); wrap.append(t);
   const note = el('p', tipo === 'j' ? `«3.º de ${pool.length}» = puesto entre los ${pool.length} jugadores de toda la N1 con al menos ${m.min} minutos y ${m.pj} partidos («pocos minutos» si no llega). En verde, el mejor de la comparación.` : 'El puesto se calcula entre los 48 equipos de la N1. En verde, el mejor de la comparación.', 'adv-note');
   $('#cmp').replaceChildren(wrap, note);
 }
