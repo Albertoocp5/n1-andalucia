@@ -7,15 +7,16 @@
 <div class="rejilla-tarjetas">
 <a class="tarjeta" href="/clasificacion.html"><b>Clasificación</b><span>Tabla de cada grupo.</span></a>
 <a class="tarjeta" href="/avanzada.html?tab=tiro"><b>Mapas de tiro</b><span>Dónde tira y acierta cada equipo y jugador.</span></a>
-<a class="tarjeta" href="/avanzada.html?tab=simulador"><b>Simulador</b><span>Proyecta cómo puede acabar la clasificación.</span></a>
-<a class="tarjeta" href="/liga.html"><b>Laboratorio</b><span>Mapa de jugadores e historial de pronósticos.</span></a>
+<a class="tarjeta" href="/avanzada.html?tab=simulador"><b>Simulador <small class="etq-av">Avanzado</small></b><span>Proyecta cómo puede acabar la clasificación.</span></a>
+<a class="tarjeta" href="/liga.html#mapa"><b>Mapa de jugadores <small class="etq-av">Avanzado</small></b><span>Cuánto tira y cuánto acierta cada jugador.</span></a>
+<a class="tarjeta" href="/liga.html#archivo"><b>Historial de pronósticos <small class="etq-av">Avanzado</small></b><span>Los pronósticos publicados y cuánto acertaron.</span></a>
 <a class="tarjeta" href="/avanzada.html?tab=glosario"><b>Glosario</b><span>Qué significa cada métrica.</span></a>
 <a class="tarjeta" href="/comparar.html"><b>Comparar <span class="chip-n" id="cmpN"></span></b><span>Pon jugadores o equipos frente a frente.</span></a>
 <a class="tarjeta" href="/avanzada.html?tab=jugadores"><b>Todos los jugadores</b><span>Listado completo con filtros y estadísticas.</span></a>
-<a class="tarjeta" href="/avanzada.html?tab=equipos"><b>Todos los equipos</b><span>Ratings y cuatro factores de cada club.</span></a>
+<a class="tarjeta" href="/avanzada.html?tab=equipos"><b>Todos los equipos <small class="etq-av">Avanzado</small></b><span>Ratings y cuatro factores de cada club.</span></a>
 <a class="tarjeta" href="/clasificacion.html?tab=lideres"><b>Líderes</b><span>Los mejores de cada estadística.</span></a>
 </div>
 </main>
 <footer><div class="frame">Primera Nacional masculina de Andalucía · 2026/27</div></footer>
-<script type="module">import { comparados } from '/comun.js'; const n = () => { const k = comparados().length; document.getElementById('cmpN').textContent = k ? '· ' + k + ' elegidos' : ''; }; n(); addEventListener('n1-comparar', n);</script>
+<script type="module">import { comparados } from '/comun.js'; const n = () => { const k = comparados().length; document.getElementById('cmpN').textContent = k ? '· ' + k + (k === 1 ? ' elegido' : ' elegidos') : ''; }; n(); addEventListener('n1-comparar', n);</script>
 </body></html>
