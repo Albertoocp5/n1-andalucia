@@ -31,6 +31,14 @@ export function dependencia(jugadores, nombreEquipo) {
 
 const ok = (v) => v != null && Number.isFinite(v);
 
+const MARGEN = 1; // puntos porcentuales sobre la media del grupo para llamarlo «clara» ventaja
+const DEP_MIN_PCT = 30; // peso mínimo del máximo anotador para señalarlo
+const DEP_MIN_PJ = 3; // partidos mínimos para fiarse de ese peso
+const mediaRival = (equipo, equipos, k) => {
+  const v = (equipos || []).filter((e) => e.grupo === equipo.grupo && e.pj > 0 && ok(e.rival?.[k])).map((e) => e.rival[k]);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+};
+
 // Cada frase solo aparece si existen los datos que la sostienen.
 export function comoGanarle(equipo, equipos, jugadores, nombre = (n) => n) {
   const ps = equipo?.partidos || [];
@@ -38,13 +46,14 @@ export function comoGanarle(equipo, equipos, jugadores, nombre = (n) => n) {
   const r = equipo.rival || {};
   const { casa, fuera } = casaFuera(ps);
   const frases = [];
-  if (ok(r.efg)) frases.push(`Concede un tiro efectivo del ${fmtNum(r.efg)} %: ataca con tiros abiertos.`);
-  if (ok(r.orb)) frases.push(`Concede un ${fmtNum(r.orb)} % de rebote ofensivo: ${r.orb >= 30 ? 'insiste en la segunda oportunidad' : 'no depende del rebote de ataque'}.`);
+  const mEfg = mediaRival(equipo, equipos, 'efg'), mOrb = mediaRival(equipo, equipos, 'orb');
+  if (ok(r.efg) && ok(mEfg) && r.efg >= mEfg + MARGEN) frases.push(`Concede un tiro efectivo del ${fmtNum(r.efg)} %, por encima de la media del grupo (${fmtNum(mEfg)} %): ataca con tiros abiertos.`);
+  if (ok(r.orb) && ok(mOrb) && r.orb >= mOrb + MARGEN) frases.push(`Concede un ${fmtNum(r.orb)} % de rebote ofensivo, más que la media del grupo (${fmtNum(mOrb)} %): insiste en la segunda oportunidad.`);
   if (ok(casa.net) && ok(fuera.net)) {
     frases.push(`Su diferencia neta es ${fmtNum(casa.net)} en casa y ${fmtNum(fuera.net)} fuera: ${casa.net > fuera.net ? 'es más vulnerable a domicilio' : 'es más vulnerable en su pista'}.`);
   }
   const dep = dependencia(jugadores, equipo.equipo);
-  if (dep) frases.push(`${nombre(dep.nombre)} anota el ${dep.pct} % de sus puntos: limítalo a él.`);
+  if (dep && dep.pct >= DEP_MIN_PCT && (equipo.pj ?? ps.length) >= DEP_MIN_PJ) frases.push(`${nombre(dep.nombre)} anota el ${dep.pct} % de sus puntos: limítalo a él.`);
   else if (ok(r.tov)) frases.push(`Fuerza un ${fmtNum(r.tov)} % de pérdidas rivales: cuida el balón.`);
   return frases;
 }
