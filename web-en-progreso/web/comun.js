@@ -96,8 +96,12 @@ export const tierPuesto = r => !r ? '' : r.pos / r.n <= 0.1 ? 't-top' : r.pos / 
 // ---------- Cabecera ----------
 // Fila superior: logo, enlaces, buscador, modo, comparador, tema y ayuda.
 // Debajo, «Estás viendo» con las secciones de la competición. En móvil, barra inferior.
+const enInicio = p => p.endsWith('/') || p.endsWith('index.html');
 const TOP = [
-  ['Inicio', '/index.html', p => p.endsWith('/') || p.endsWith('index.html')],
+  ['Inicio', '/index.html', (p, q, h) => enInicio(p) && h !== '#partidos'],
+  ['Partidos', '/index.html#partidos', (p, q, h) => enInicio(p) && h === '#partidos'],
+  ['Tablas', '/clasificacion.html', p => p.endsWith('clasificacion.html')],
+  ['Explorar', '/explorar.html', (p, q) => /(explorar|liga|andalucia|jugador|equipo)\.html$/.test(p) || p.endsWith('avanzada.html') && q.get('tab') !== 'glosario'],
   ['Comparar', '/comparar.html'],
   ['Glosario', '/avanzada.html?tab=glosario', (p, q) => q.get('tab') === 'glosario'],
 ];
@@ -177,7 +181,7 @@ function renderHeader() {
   bar.append(info, nav); wrap.append(bar);
   head.replaceChildren(top, wrap);
   const bottom = el('nav', null, 'bottom-nav'); bottom.setAttribute('aria-label', 'Accesos rápidos'); bottom.append(...links(BOTTOM));
-  window.addEventListener('hashchange', () => bottom.replaceChildren(...links(BOTTOM)));
+  window.addEventListener('hashchange', () => { bottom.replaceChildren(...links(BOTTOM)); tnav.replaceChildren(...links(TOP)); });
   document.body.append(bottom);
   pintaTema();
   window.addEventListener('n1-comparar', () => {
