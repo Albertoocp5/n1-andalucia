@@ -27,10 +27,10 @@ const ajusta = (c, fondos, hacia) => { for (let t = 0; t <= 1.001; t += 0.05) { 
 /** Variables CSS del tema «mi equipo» a partir del color del escudo (#rrggbb). */
 export function paletaMiEquipo(c) {
   const brand = mezcla(c, '#000000', 0.72);
+  // siempre alcanzable: blanco o negro sobre cualquier color dan ≥ 4,58; el texto se oscurece hasta 4,5 sobre fondo claro
+  const tinta = contraste('#FFFFFF', c) >= contraste('#000000', c) ? '#FFFFFF' : '#000000', texto = ajusta(c, ['#E9ECF5', '#FFFFFF'], '#000000');
   return {
-    '--accent': c, '--accent-hd': c,
-    '--accent-ink': contraste('#FFFFFF', c) >= contraste('#000000', c) ? '#FFFFFF' : '#000000',
-    '--accent-text': ajusta(c, ['#E9ECF5', '#FFFFFF'], '#000000'),
+    '--accent': c, '--accent-hd': c, '--accent-ink': tinta, '--hd-ink': tinta, '--accent-text': texto, '--hd-text': texto,
     '--brand': brand, '--brand-hi': mezcla(c, '#000000', 0.6), '--brand-line': mezcla(c, '#000000', 0.45),
     '--brand-2': ajusta(mezcla(c, '#FFFFFF', 0.6), [brand], '#FFFFFF'),
   };

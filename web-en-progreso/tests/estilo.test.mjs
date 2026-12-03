@@ -22,9 +22,11 @@ test('contraste', () => {
   assert.equal(contraste('#fff', '#fff'), 1);
 });
 test('paleta mi-equipo cumple AA con cualquier color de escudo', () => {
-  for (const c of ['#FFD400', '#FFFFFF', '#000000', '#C8102E', '#0033A0', '#00A650', '#FFF200', '#7A7A7A', '#F5E6A8']) {
+  for (const c of ['#FFD400', '#FFFFFF', '#000000', '#C8102E', '#0033A0', '#00A650', '#FFF200', '#7A7A7A', '#F5E6A8', '#FFD700']) {
     const p = paletaMiEquipo(c);
     assert.ok(contraste(p['--accent-ink'], p['--accent']) >= 4.5, 'tinta sobre acento ' + c);
+    assert.ok(contraste(p['--hd-ink'], p['--accent-hd']) >= 4.5, 'tinta sobre insignia ' + c);
+    for (const f of ['#E9ECF5', '#FFFFFF']) assert.ok(contraste(p['--hd-text'], f) >= 4.5, 'texto de insignia ' + c);
     for (const f of ['#E9ECF5', '#FFFFFF']) assert.ok(contraste(p['--accent-text'], f) >= 4.5, 'texto de acento ' + c);
     assert.ok(contraste('#FFFFFF', p['--brand']) >= 4.5, 'cabecera ' + c);
     assert.ok(contraste(p['--brand-2'], p['--brand']) >= 4.5, 'enlaces de cabecera ' + c);
