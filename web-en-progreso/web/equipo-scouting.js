@@ -69,7 +69,7 @@ export function renderScouting(root, team, adv) {
     card('Puntos de tiros libres', o ? fmtNum(o.tl, 0) + ' %' : '—', 'de los puntos vienen de la línea de tiros libres'),
     card('Puntos de canastas de 2', o ? fmtNum(o.t2, 0) + ' %' : '—', 'de los puntos vienen de canastas de dos'),
     card('Puntos tras pérdida rival', pp(team.pxp, team.pts, team.opp), 'de sus puntos llegan justo tras una pérdida o robo; y de los que recibe, tras pérdidas propias'),
-    card('Segunda oportunidad', pp(team.sop, team.pts, team.opp), 'de sus puntos llegan tras un rebote ofensivo; y de los que recibe, tras rebotes ofensivos rivales'),
+    card('Segunda oportunidad', pp(team.sop, team.pts, team.opp), 'de sus puntos llegan tras un rebote ofensivo; y de los que recibe, tras rebotes ofensivos rivales. Una canasta de segunda oportunidad tras pérdida cuenta en ambas tarjetas'),
     card('Forma reciente', Array.isArray(team.forma5) && team.forma5.length ? team.forma5.map(v => signed(v, 0)).join(' · ') : '—', 'diferencia neta por 100 posesiones en sus últimos 5 partidos (el más reciente, a la derecha)'),
     card('Mayor parcial a favor', pa ? run(pa.mayorFavor) : '—', 'seguidos sin que el rival anote (solo se cuentan rachas de 8 o más)'),
     card('Mayor parcial en contra', pa ? run(pa.mayorContra) : '—', 'seguidos del rival sin que anote el equipo'),

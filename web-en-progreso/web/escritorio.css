@@ -4,7 +4,7 @@
 .topbar{gap:.8rem;padding:.6rem 0}
 .topnav{flex:none}
 .topnav a{padding:.5rem .75rem;white-space:nowrap}
-.topnav a:focus-visible,.brand:focus-visible,.head-btn:focus-visible,.modo-switch button:focus-visible{outline:3px solid var(--hd-text,#fff);outline-offset:2px}
+.topnav a:focus-visible,.brand:focus-visible,.head-btn:focus-visible,.modo-switch button:focus-visible{outline:3px solid var(--hd-text);outline-offset:2px}
 .gsearch{flex:1 1 180px;max-width:440px;min-width:140px}
 .modo-switch{flex:none}
 .head-btn.cmp-head{display:none}/* no cabe junto al resto en 1200 px; «Comparar» está en el menú */
@@ -18,7 +18,7 @@ main.frame{padding-top:.4rem}
 .frame:has(#ultimos){display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-auto-flow:row dense;column-gap:1.4rem;align-items:start}
 .frame:has(#ultimos)>*{grid-column:1/-1}
 .frame:has(#ultimos)>.tu-equipo,.frame:has(#ultimos)>#ultimos{grid-column:1}
-.frame:has(#ultimos)>#enDirecto,.frame:has(#ultimos)>.puertas{grid-column:2}
+.frame:has(#ultimos)>#enDirecto,.frame:has(#ultimos)>.lo-mejor,.frame:has(#ultimos)>.puertas{grid-column:2}
 .frame:has(#ultimos)>.tu-equipo{margin-top:1.4rem}
 .frame:has(#ultimos)>section{margin:1.2rem 0}
 .puertas.rejilla-tarjetas{grid-template-columns:repeat(2,minmax(0,1fr))}

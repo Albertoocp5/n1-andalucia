@@ -231,7 +231,7 @@ function abreEstilos(origen) {
   const x = el('button', 'Cerrar', 'est-cerrar'); x.type = 'button'; x.onclick = () => d.close();
   d.append(h, selectorEstilo(), x);
   d.addEventListener('close', () => { d.remove(); origen.focus(); });
-  d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  d.addEventListener('click', e => { const r = d.getBoundingClientRect(); if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close(); }); // solo el fondo, no el relleno
   document.body.append(d); d.showModal(); d.querySelector('.est-grupo').enfoca();
 }
 

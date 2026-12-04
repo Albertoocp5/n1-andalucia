@@ -69,6 +69,12 @@ function pinta(id, vars) {
   const d = document.documentElement;
   d.dataset.estilo = id; d.dataset.theme = esOscuro(id) ? 'dark' : 'light';
   for (const k of VARS_MI_EQUIPO) vars?.[k] ? d.style.setProperty(k, vars[k]) : d.style.removeProperty(k);
+  colorBarra();
+}
+/** La barra del navegador sigue el color de la cabecera del tema activo. */
+function colorBarra() {
+  const m = document.querySelector('meta[name=theme-color]'), c = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim();
+  if (m && /^#[0-9a-f]{6}$/i.test(c)) m.content = c;
 }
 export function setEstilo(id) {
   id = normalizarEstilo(id);
@@ -105,4 +111,5 @@ if (typeof document !== 'undefined') {
   const e = getEstilo();
   if (!document.documentElement.dataset.estilo) pinta(e); // por si el script inline no corrió
   if (e === 'mi-equipo') aplicarMiEquipo();
+  addEventListener('load', colorBarra); // las hojas de estilo ya están aplicadas
 }
