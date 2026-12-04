@@ -5,7 +5,7 @@ import * as avisos from './avisos.js';
 import {hayQueSeguir, consultar, jugadas as jugadasDirecto, actaDirecto} from './directo.js';
 import {pintarActa, pintarEnPista, mejorDelPartido} from './acta.js';
 import {montarVistas} from './vista.js';
-import {frasePuesto, fmtNum} from './frases.js';
+import {frasePuesto, fmtNum, jornadaCompleta} from './frases.js';
 const $ = selector => document.querySelector(selector);
 const make = (tag,text,cls) => {
   const node=document.createElement(tag);
@@ -370,6 +370,32 @@ function pintarTuEquipo(){
   pie.append(selectorEquipo('Cambiar: '));
   tuEquipo.replaceChildren(cab,partidos,pie);
 }
+// ---------- Lo mejor de la jornada: última jornada completada de un grupo (avanzadas.jornadas) ----------
+const loMejor=make('section',null,'lo-mejor');loMejor.hidden=true;
+document.querySelector('.puertas').before(loMejor);
+fetch('./api/avanzadas').then(r=>r.ok?r.json():null).catch(()=>null).then(adv=>{
+  const js=adv&&Array.isArray(adv.jornadas)?adv.jornadas:[];
+  const completa=x=>jornadaCompleta(js,games,x);
+  if(!groups.some(completa))return; // datos antiguos o ninguna jornada completa: sin tarjeta
+  let g=null;
+  const pintar=()=>{
+    const fav=equipoFavorito(),favG=fav&&groups.find(x=>(season.groups[x]||[]).includes(fav));
+    g??=completa(favG)?favG:completa('A')?'A':groups.find(completa);
+    const j=completa(g);
+    const chips=make('div',null,'lo-mejor-chips');
+    for(const x of groups.filter(completa)){const b=action('Grupo '+x,()=>{g=x;pintar()});b.setAttribute('aria-pressed',String(x===g));chips.append(b)}
+    const jug=make('div'),eqp=make('div');
+    const aj=make('a',pn(j.jugador.nombre));aj.href='./jugador.html?id='+encodeURIComponent(j.jugador.id);
+    const ae=make('a',eq(j.equipo.nombre));ae.href='./equipo.html?n='+encodeURIComponent(j.equipo.nombre);
+    jug.append(make('small','Jugador de la jornada','kicker'),aj,make('span',eq(j.jugador.equipo)+' · '+j.jugador.pts+' puntos','lo-mejor-det'));
+    const dv=make('span',' · valoración '+j.jugador.val,'solo-ana');jug.lastChild.append(dv);
+    eqp.append(make('small','Equipo de la jornada','kicker'),ae,make('span','Ganó por '+j.equipo.dif+' puntos de diferencia','lo-mejor-det'));
+    const cab=make('h2','Lo mejor de la jornada '+j.jornada,'h-sec');
+    loMejor.replaceChildren(cab,chips,make('div',null,'lo-mejor-cuerpo'));
+    loMejor.lastChild.append(jug,eqp);loMejor.hidden=false;
+  };
+  pintar();window.addEventListener('n1-equipo',()=>{g=null;pintar()});
+});
 window.addEventListener('n1-equipo',()=>render());
 window.addEventListener('n1-avisos',()=>pintarTuEquipo());
 window.addEventListener('n1-instalable',()=>pintarTuEquipo());

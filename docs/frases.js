@@ -23,3 +23,10 @@ export function fraseRacha(r) {
   if (!Number.isInteger(n) || n < 1 || (r[0] !== 'G' && r[0] !== 'P')) return '—';
   return `${n} ${r[0] === 'G' ? (n === 1 ? 'victoria' : 'victorias') : (n === 1 ? 'derrota' : 'derrotas')}`;
 }
+
+/** Última jornada de un grupo con todos sus partidos Final y entrada en `jornadas`; null si no hay ninguna. */
+export function jornadaCompleta(jornadas, games, grupo) {
+  const num = r => Number(String(r || '').match(/\d+/)?.[0]) || 0;
+  return (jornadas || []).filter(j => j && j.grupo === grupo && j.jugador && j.equipo).sort((a, b) => b.jornada - a.jornada)
+    .find(j => { const gs = games.filter(g => g.group === grupo && num(g.round) === j.jornada); return gs.length && gs.every(g => g.status === 'Final'); }) || null;
+}
