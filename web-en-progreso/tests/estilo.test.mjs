@@ -30,6 +30,7 @@ test('paleta mi-equipo cumple AA con cualquier color de escudo', () => {
     for (const f of ['#E9ECF5', '#FFFFFF']) assert.ok(contraste(p['--accent-text'], f) >= 4.5, 'texto de acento ' + c);
     assert.ok(contraste('#FFFFFF', p['--brand']) >= 4.5, 'cabecera ' + c);
     assert.ok(contraste(p['--brand-2'], p['--brand']) >= 4.5, 'enlaces de cabecera ' + c);
+    assert.ok(contraste(p['--brand-2'], p['--brand-hi']) >= 4.5, 'selector de modo ' + c);
   }
 });
 test('sin navegador ni localStorage no lanza', () => {

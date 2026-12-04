@@ -48,7 +48,7 @@ export function paletaMiEquipo(c) {
   return {
     '--accent': c, '--accent-hd': c, '--accent-ink': tinta, '--hd-ink': tinta, '--accent-text': texto, '--hd-text': texto,
     '--brand': brand, '--brand-hi': mezcla(c, '#000000', 0.6), '--brand-line': mezcla(c, '#000000', 0.45),
-    '--brand-2': ajusta(mezcla(c, '#FFFFFF', 0.6), [brand], '#FFFFFF'),
+    '--brand-2': ajusta(mezcla(c, '#FFFFFF', 0.6), [brand, mezcla(c, '#000000', 0.6)], '#FFFFFF'),
   };
 }
 

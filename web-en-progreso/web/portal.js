@@ -5,7 +5,7 @@ import * as avisos from './avisos.js';
 import {hayQueSeguir, consultar, jugadas as jugadasDirecto, actaDirecto} from './directo.js';
 import {pintarActa, pintarEnPista, mejorDelPartido} from './acta.js';
 import {montarVistas} from './vista.js';
-import {frasePuesto, fmtNum} from './frases.js';
+import {frasePuesto, fmtNum, jornadaCompleta} from './frases.js';
 const $ = selector => document.querySelector(selector);
 const make = (tag,text,cls) => {
   const node=document.createElement(tag);
@@ -374,15 +374,16 @@ function pintarTuEquipo(){
 const loMejor=make('section',null,'lo-mejor');loMejor.hidden=true;
 document.querySelector('.puertas').before(loMejor);
 fetch('/api/avanzadas').then(r=>r.ok?r.json():null).catch(()=>null).then(adv=>{
-  const js=adv&&Array.isArray(adv.jornadas)?adv.jornadas.filter(j=>j&&j.jugador&&j.equipo):[];
-  if(!js.length)return; // datos antiguos: sin tarjeta
+  const js=adv&&Array.isArray(adv.jornadas)?adv.jornadas:[];
+  const completa=x=>jornadaCompleta(js,games,x);
+  if(!groups.some(completa))return; // datos antiguos o ninguna jornada completa: sin tarjeta
   let g=null;
   const pintar=()=>{
     const fav=equipoFavorito(),favG=fav&&groups.find(x=>(season.groups[x]||[]).includes(fav));
-    g??=js.some(j=>j.grupo===favG)?favG:js.some(j=>j.grupo==='A')?'A':js[0].grupo;
-    const j=js.filter(x=>x.grupo===g).sort((a,b)=>b.jornada-a.jornada)[0];
+    g??=completa(favG)?favG:completa('A')?'A':groups.find(completa);
+    const j=completa(g);
     const chips=make('div',null,'lo-mejor-chips');
-    for(const x of groups.filter(x=>js.some(j=>j.grupo===x))){const b=action('Grupo '+x,()=>{g=x;pintar()});b.setAttribute('aria-pressed',String(x===g));chips.append(b)}
+    for(const x of groups.filter(completa)){const b=action('Grupo '+x,()=>{g=x;pintar()});b.setAttribute('aria-pressed',String(x===g));chips.append(b)}
     const jug=make('div'),eqp=make('div');
     const aj=make('a',pn(j.jugador.nombre));aj.href='/jugador.html?id='+encodeURIComponent(j.jugador.id);
     const ae=make('a',eq(j.equipo.nombre));ae.href='/equipo.html?n='+encodeURIComponent(j.equipo.nombre);

@@ -24,7 +24,7 @@ html[data-estilo=neon]{
 html[data-estilo=verde]{
   --bg:#E8F1EA;--surface:#FFFFFF;--surface-2:#F1F7F2;--line:#B9CDBE;--line-2:#D6E4D9;--ctl:#5F8A6B;
   --ink:#0F2A1A;--ink-2:#2D4A39;--mute:#46624F;--th:#2D4A39;--title:#0B2415;
-  --brand:#0B5D2A;--brand-ink:#FFFFFF;--brand-2:#CDEFD6;--brand-line:#2E8A52;--brand-hi:#0F7A37;
+  --brand:#0B5D2A;--brand-ink:#FFFFFF;--brand-2:#CDEFD6;--brand-line:#2E8A52;--brand-hi:#0D6E32;
   --accent:#0B6B2F;--accent-ink:#FFFFFF;--accent-text:#0B6B2F;--accent-hd:#7FDB9A;--hd-text:#0B6B2F;--hd-ink:#052B14;
   --good:#0B6B2F;--bad:#8A5A00;--good-bg:#DDF0E1;--bad-bg:#F4EBD3;--warn:#A3281B;
   --hl-bg:#D9ECDD;--hl-bar:#1B8A43;
