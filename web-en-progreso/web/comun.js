@@ -2,6 +2,7 @@
 // comparador, nombres legibles y puestos («3.º de 142»).
 import { term } from '/glosario.js';
 import { coincide } from '/texto.js';
+import { setEstilo, getEstilo, opcionesEstilo, siguienteOpcion } from '/estilo.js';
 
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 const store = {
@@ -95,8 +96,12 @@ export const tierPuesto = r => !r ? '' : r.pos / r.n <= 0.1 ? 't-top' : r.pos / 
 // ---------- Cabecera ----------
 // Fila superior: logo, enlaces, buscador, modo, comparador, tema y ayuda.
 // Debajo, «Estás viendo» con las secciones de la competición. En móvil, barra inferior.
+const enInicio = p => p.endsWith('/') || p.endsWith('index.html');
 const TOP = [
-  ['Inicio', '/index.html', p => p.endsWith('/') || p.endsWith('index.html')],
+  ['Inicio', '/index.html', (p, q, h) => enInicio(p) && h !== '#partidos'],
+  ['Partidos', '/index.html#partidos', (p, q, h) => enInicio(p) && h === '#partidos'],
+  ['Tablas', '/clasificacion.html', p => p.endsWith('clasificacion.html')],
+  ['Explorar', '/explorar.html', (p, q) => /(explorar|liga|andalucia|jugador|equipo)\.html$/.test(p) || p.endsWith('avanzada.html') && q.get('tab') !== 'glosario'],
   ['Comparar', '/comparar.html'],
   ['Glosario', '/avanzada.html?tab=glosario', (p, q) => q.get('tab') === 'glosario'],
 ];
@@ -125,9 +130,9 @@ function links(list) {
     return a;
   });
 }
-// Tema claro / oscuro
-const setTheme = t => { document.documentElement.dataset.theme = t; store.set('n1-tema', t); const b = document.querySelector('.theme-btn'); if (b) { b.textContent = t === 'dark' ? '☀' : '☾'; b.setAttribute('aria-label', t === 'dark' ? 'Modo claro' : 'Modo oscuro'); } };
-document.documentElement.dataset.theme = store.get('n1-tema', 'light');
+// Interruptor claro / oscuro = estilos «clasico» / «oscuro» (la fuente de verdad es el estilo; data-theme lo pone estilo.js)
+const pintaTema = () => { const osc = document.documentElement.dataset.theme === 'dark', b = document.querySelector('.theme-btn'); if (b) { b.textContent = osc ? '☀' : '☾'; b.setAttribute('aria-label', osc ? 'Modo claro' : 'Modo oscuro'); } };
+window.addEventListener('n1-estilo', pintaTema);
 // Buscador global (jugadores y equipos)
 let searchData = null;
 function globalSearch() {
@@ -166,8 +171,9 @@ function renderHeader() {
     box.append(b);
   }
   const cmp = el('a', null, 'head-btn cmp-head'); cmp.href = '/comparar.html'; cmp.append(document.createTextNode('⇄ Comparador '), el('b', String(comparados().length)));
-  const theme = el('button', null, 'head-btn theme-btn'); theme.type = 'button'; theme.onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-  top.append(brand, tnav, globalSearch(), box, cmp, theme);
+  const theme = el('button', null, 'head-btn theme-btn'); theme.type = 'button'; theme.onclick = () => setEstilo(document.documentElement.dataset.theme === 'dark' ? 'clasico' : 'oscuro');
+  const est = el('button', '🎨', 'head-btn est-btn'); est.type = 'button'; est.setAttribute('aria-label', 'Elegir estilo visual'); est.setAttribute('aria-haspopup', 'dialog'); est.onclick = () => abreEstilos(est);
+  top.append(brand, tnav, globalSearch(), box, cmp, est, theme);
   const wrap = el('div', null, 'frame league-wrap'), bar = el('div', null, 'league-bar');
   const info = el('div', null, 'lb-top');
   info.append(el('span', 'Estás viendo', 'lb-k'), el('b', 'Primera Nacional Andalucía'), el('span', '· 2026/27'), el('span', '● En curso', 'lb-live'), el('span', '· Grupos A, B, C y D', 'lb-k'));
@@ -175,14 +181,58 @@ function renderHeader() {
   bar.append(info, nav); wrap.append(bar);
   head.replaceChildren(top, wrap);
   const bottom = el('nav', null, 'bottom-nav'); bottom.setAttribute('aria-label', 'Accesos rápidos'); bottom.append(...links(BOTTOM));
-  window.addEventListener('hashchange', () => bottom.replaceChildren(...links(BOTTOM)));
+  window.addEventListener('hashchange', () => { bottom.replaceChildren(...links(BOTTOM)); tnav.replaceChildren(...links(TOP)); });
   document.body.append(bottom);
-  setTheme(document.documentElement.dataset.theme);
+  pintaTema();
   window.addEventListener('n1-comparar', () => {
     const n = String(comparados().length);
     cmp.querySelector('b').textContent = n;
   });
   window.dispatchEvent(new CustomEvent('n1-comparar'));
+}
+
+// ---------- Selector de estilo (bienvenida y botón 🎨) ----------
+/** Radiogrupo con las miniaturas de los estilos; elegir uno lo aplica al momento. */
+function selectorEstilo(alElegir) {
+  const g = el('div', null, 'est-grupo'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', 'Estilo visual');
+  let ops = [], btns = [];
+  const pinta = () => {
+    const act = getEstilo();
+    btns.forEach((b, i) => { const on = ops[i].id === act; b.setAttribute('aria-checked', String(on)); b.tabIndex = on && !ops[i].desactivado ? 0 : -1; b.querySelector('.est-ok').hidden = !on; });
+    if (!btns.some(b => b.tabIndex === 0)) btns.find((b, i) => !ops[i].desactivado).tabIndex = 0;
+  };
+  const elige = i => { if (ops[i].desactivado) return; setEstilo(ops[i].id); alElegir?.(ops[i].id); };
+  const construye = () => {
+    ops = opcionesEstilo(!!equipoFavorito());
+    btns = ops.map((o, i) => {
+      const b = el('button', null, 'est-op'); b.type = 'button'; b.setAttribute('role', 'radio');
+      const mini = el('span', null, 'est-mini'); mini.setAttribute('aria-hidden', 'true');
+      mini.style.setProperty('--m-bg', o.bg); mini.style.setProperty('--m-su', o.surface); mini.style.setProperty('--m-ac', o.acento);
+      mini.append(el('i'), el('i'), el('i'));
+      const ok = el('span', '✓', 'est-ok'); ok.setAttribute('aria-hidden', 'true');
+      b.append(mini, el('span', o.nombre, 'est-nom'), ok);
+      if (o.desactivado) { b.setAttribute('aria-disabled', 'true'); b.classList.add('desact'); b.append(el('small', o.pista)); }
+      b.onclick = () => elige(i);
+      b.onkeydown = e => { const j = siguienteOpcion(ops, i, e.key); if (j === i && !['Home', 'End'].includes(e.key) && !e.key.startsWith('Arrow')) return; e.preventDefault(); if (j !== i) { btns[j].focus(); elige(j); } };
+      return b;
+    });
+    g.replaceChildren(...btns); pinta();
+  };
+  construye();
+  const alCambiar = () => g.isConnected ? pinta() : (window.removeEventListener('n1-estilo', alCambiar));
+  window.addEventListener('n1-estilo', alCambiar);
+  g.enfoca = () => (btns.find(b => b.tabIndex === 0) || btns[0]).focus();
+  return g;
+}
+// Botón 🎨 de la cabecera: abre el mismo selector en un diálogo (Escape cierra y el foco vuelve al botón).
+function abreEstilos(origen) {
+  const d = el('dialog', null, 'est-dialogo'); d.setAttribute('aria-labelledby', 'estTitulo');
+  const h = el('h2', 'Elige tu estilo'); h.id = 'estTitulo';
+  const x = el('button', 'Cerrar', 'est-cerrar'); x.type = 'button'; x.onclick = () => d.close();
+  d.append(h, selectorEstilo(), x);
+  d.addEventListener('close', () => { d.remove(); origen.focus(); });
+  d.addEventListener('click', e => { const r = d.getBoundingClientRect(); if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close(); }); // solo el fondo, no el relleno
+  document.body.append(d); d.showModal(); d.querySelector('.est-grupo').enfoca();
 }
 
 // ---------- Modo Aficionado / Analista ----------
@@ -220,7 +270,7 @@ function renderModo() {
   document.body.append(capa);
   primero.focus();
   const cerrar = () => { capa.remove(); document.documentElement.classList.remove('con-entrada'); };
-  // Tercer paso: avisos del partido de tu equipo (opcional)
+  // Cuarto paso: avisos del partido de tu equipo (opcional)
   async function pasoAvisos() {
     if (!equipoFavorito()) return cerrar();
     const av = await import('/avisos.js');
@@ -241,11 +291,23 @@ function renderModo() {
       si, no, el('p', 'Llegan mientras tengas la web abierta, aunque sea en otra pestaña. En iPhone, solo si la añades a la pantalla de inicio. Puedes quitarlos desde la tarjeta de tu equipo en la portada.', 'entrada-nota'));
     si.focus();
   }
+  // Tercer paso: estilo visual (opcional; «Más tarde» deja el de por defecto y no guarda nada)
+  function pasoEstilo() {
+    const antes = store.get('n1-estilo', null), previo = getEstilo();
+    const h = el('h1', 'Elige tu estilo'); h.id = 'entradaTitulo';
+    let cambiado = false;
+    const grupo = selectorEstilo(() => { cambiado = true; });
+    const sigue = el('button', 'Continuar →', 'entrada-entrar'); sigue.type = 'button'; sigue.onclick = pasoAvisos;
+    const luego = el('button', 'Más tarde', 'entrada-saltar'); luego.type = 'button';
+    luego.onclick = () => { if (cambiado) { setEstilo(previo); if (antes == null) try { localStorage.removeItem('n1-estilo'); } catch {} } pasoAvisos(); };
+    caja.replaceChildren(h, el('p', 'Se aplica al momento. Puedes cambiarlo cuando quieras con el botón 🎨 de la cabecera.', 'entrada-sub'), grupo, sigue, luego);
+    grupo.enfoca();
+  }
   // Segundo paso: tu equipo (opcional)
   async function pasoEquipo() {
-    if (equipoFavorito()) return cerrar();
+    if (equipoFavorito()) return pasoEstilo();
     const season = await fetch('/season.json').then(r => r.ok ? r.json() : null).catch(() => null);
-    if (!season?.groups) return cerrar();
+    if (!season?.groups) return pasoEstilo();
     const h2 = el('h1', '¿Cuál es tu equipo?'); h2.id = 'entradaTitulo';
     const sel = el('select', null, 'entrada-select'); sel.setAttribute('aria-label', 'Tu equipo');
     sel.append(new Option('Elige tu equipo…', ''));
@@ -256,8 +318,8 @@ function renderModo() {
     }
     const entrar = el('button', 'Entrar →', 'entrada-entrar'); entrar.type = 'button'; entrar.disabled = true;
     sel.onchange = () => { entrar.disabled = !sel.value; };
-    entrar.onclick = () => { if (sel.value) setEquipoFavorito(sel.value); pasoAvisos(); };
-    const saltar = el('button', 'Ahora no', 'entrada-saltar'); saltar.type = 'button'; saltar.onclick = cerrar;
+    entrar.onclick = () => { if (sel.value) setEquipoFavorito(sel.value); pasoEstilo(); };
+    const saltar = el('button', 'Ahora no', 'entrada-saltar'); saltar.type = 'button'; saltar.onclick = pasoEstilo;
     caja.replaceChildren(h2, el('p', 'Lo verás destacado en toda la web: su próximo partido, su puesto y sus jugadores.', 'entrada-sub'), sel, entrar, saltar,
       el('p', 'Puedes cambiarlo cuando quieras desde la portada o la ficha del equipo.', 'entrada-nota'));
     sel.focus();
